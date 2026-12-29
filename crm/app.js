@@ -25,7 +25,7 @@
   let draggedId = null;
   let activeLeadId = null;
 
-  let leads = [
+  const examples = [
     {
       id: 101, client: 'Алексей Смирнов', contact: '@asmirnov_b2b', title: 'Корпоративный сайт и каталог продукции',
       budget: 48000, source: 'Сайт', stage: 'won', created: 'Сегодня, 09:15',
@@ -76,6 +76,9 @@
     },
   ];
 
+  let leads = structuredClone(examples);
+  const storageKey = 'leadflow.demo.v1';
+  let messages = [], history = [];
   let activeView = 'kanban';
   let activeSource = 'all';
   let searchQuery = '';
@@ -99,25 +102,75 @@
     setTimeout(() => t.remove(), 3400);
   }
 
-  function addBotLog(text) {
+  function appendLog({ time, text }) {
     const li = document.createElement('li');
     const timeSpan = document.createElement('span');
     timeSpan.className = 'bot-log-time';
-    timeSpan.textContent = nowTime();
+    timeSpan.textContent = time;
     li.append(timeSpan, document.createTextNode(text));
     botLogEl.prepend(li);
     while (botLogEl.children.length > 5) botLogEl.lastElementChild.remove();
+  }
+
+  function addBotLog(text) {
+    const event = { time: nowTime(), text };
+    history.push(event);
+    history = history.slice(-5);
+    appendLog(event);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        leads, simIndex, messages, history, activeView, activeSource, searchQuery,
+        theme: document.documentElement.dataset.theme,
+      }));
+      document.getElementById('storage-status').textContent = 'Демо · Данные в этом браузере';
+      return true;
+    } catch {
+      document.getElementById('storage-status').textContent = 'Хранилище недоступно · Изменения временные';
+      return false;
+    }
+  }
+
+  function restore() {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey));
+    } catch { return false; }
+    const records = (items, check) => Array.isArray(items) && items.every(item => item && check(item));
+    const valid = records(saved?.leads, lead =>
+      Number.isSafeInteger(lead.id) && Number.isFinite(lead.budget) &&
+      ['title','client','contact','created','source'].every(key => typeof lead[key] === 'string') &&
+      STAGES.some(stage => stage.id === lead.stage) &&
+      records(lead.chat, msg => typeof msg.text === 'string') &&
+      records(lead.tasks, task => typeof task.text === 'string' && typeof task.done === 'boolean')
+    );
+    if (!valid || !records(saved.messages, msg => typeof msg.text === 'string') ||
+        !records(saved.history, event => typeof event.text === 'string')) return false;
+    leads = saved.leads;
+    nextId = leads.reduce((n, lead) => Math.max(n, lead.id + 1), 109);
+    simIndex = Number.isSafeInteger(saved.simIndex) ? saved.simIndex : 0;
+    activeView = Object.hasOwn(viewTitles, saved.activeView) ? saved.activeView : 'kanban';
+    activeSource = Object.hasOwn(CHANNEL_COLORS, saved.activeSource) ? saved.activeSource : 'all';
+    searchQuery = typeof saved.searchQuery === 'string' ? saved.searchQuery : '';
+    document.documentElement.dataset.theme = saved.theme === 'dark' ? 'dark' : 'light';
+    history = saved.history.slice(-5);
+    history.forEach(appendLog);
+    saved.messages.forEach(msg => appendTgMsg(msg.text, msg.who));
+    return true;
+  }
+
+  function matches(lead, query) {
+    return ['#' + lead.id, lead.client, lead.title, lead.contact, lead.note, lead.source,
+      ...lead.tasks.map(task => task.text)].join(' ').toLowerCase().includes(query);
   }
 
   function getFilteredLeads() {
     return leads.filter((l) => {
       const matchSource = activeSource === 'all' || l.source === activeSource;
       const q = searchQuery.trim().toLowerCase();
-      const matchQuery = !q ||
-        l.client.toLowerCase().includes(q) ||
-        l.title.toLowerCase().includes(q) ||
-        l.contact.toLowerCase().includes(q);
-      return matchSource && matchQuery;
+      return matchSource && matches(l, q);
     });
   }
 
@@ -180,7 +233,10 @@
       count.className = 'col-count';
       count.textContent = String(items.length);
       head.append(title, count);
-      col.append(head);
+      const sum = document.createElement('span');
+      sum.className = 'stage-sum';
+      sum.textContent = fmtRub(items.reduce((total, item) => total + item.budget, 0));
+      col.append(head, sum);
 
       items.forEach((lead) => {
         const card = document.createElement('article');
@@ -233,12 +289,19 @@
         });
         sel.addEventListener('change', () => moveLead(lead.id, sel.value));
 
-        const openHint = document.createElement('span');
+        const openHint = document.createElement('button');
+        openHint.type = 'button';
+        openHint.setAttribute('aria-label', 'Открыть сделку ' + lead.id);
+        openHint.dataset.lead = lead.id;
         openHint.className = 'lead-open-hint';
         openHint.textContent = 'Детали';
 
         actions.append(sel, openHint);
-        card.append(top, titleEl, clientEl, actions);
+        const progress = document.createElement('div');
+        progress.className = 'lead-progress';
+        progress.dataset.progress = lead.id;
+        updateProgress(progress, lead);
+        card.append(top, titleEl, clientEl, progress, actions);
         col.append(card);
       });
 
@@ -250,6 +313,9 @@
     leadsTbodyEl.replaceChildren();
     filtered.forEach((lead) => {
       const tr = document.createElement('tr');
+      tr.tabIndex = 0;
+      tr.dataset.lead = lead.id;
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter') openDrawer(lead.id); });
       tr.addEventListener('click', () => openDrawer(lead.id));
       const stageLabel = STAGES.find((s) => s.id === lead.stage)?.label || lead.stage;
       [`#${lead.id}`, `${lead.client} (${lead.contact})`, lead.title, lead.source, fmtRub(lead.budget), stageLabel, lead.created]
@@ -274,7 +340,7 @@
     const revWrap = document.getElementById('revenue-chart-wrap');
     revWrap.replaceChildren();
     const wonSum = leads.filter((l) => l.stage === 'won').reduce((s, l) => s + l.budget, 0);
-    const pts = [18000, 26000, 21000, 34000, 42000, 38000, Math.max(25000, wonSum)];
+    const pts = [18000, 26000, 21000, 34000, 42000, 38000, wonSum];
     const labels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Сегодня'];
     const weekSum = pts.reduce((a, b) => a + b, 0);
     document.getElementById('chart-week-total').textContent = `+${fmtRub(weekSum)}`;
@@ -426,12 +492,17 @@
     }));
   }
 
-  function renderAll() {
-    updateKPIs();
+  function renderFiltered() {
     const filtered = getFilteredLeads();
     renderKanban(filtered);
     renderTable(filtered);
+  }
+
+  function renderAll() {
+    updateKPIs();
+    renderFiltered();
     renderAnalytics();
+    save();
   }
 
   // Slide-over Drawer
@@ -441,10 +512,32 @@
   const drawerTasks = document.getElementById('drawer-tasks');
   const drawerChat = document.getElementById('drawer-chat');
 
+  const note = document.getElementById('drawer-note');
+  const noteStatus = document.getElementById('note-status');
+  const taskText = document.getElementById('task-text');
+  const workspace = document.querySelector('.app-layout');
+  const activeLead = () => leads.find(lead => lead.id === activeLeadId);
+  let previousFocus;
+  function updateProgress(el, lead) {
+    const done = lead.tasks.filter(t => t.done).length;
+    el.textContent = '✓ ' + done + ' / ' + lead.tasks.length + (lead.note?.trim() ? '   ·   Заметка' : '');
+    el.style.setProperty('--done', (100*done / Math.max(1, lead.tasks.length)) + '%');
+  }
+  function refreshTaskCount(lead) {
+    const done = lead.tasks.filter(t => t.done).length;
+    document.getElementById('task-count').textContent = done + ' / ' + lead.tasks.length;
+    const card = document.querySelector('[data-progress="' + lead.id + '"]');
+    if (card) updateProgress(card, lead);
+  }
   function openDrawer(leadId) {
     const lead = leads.find((l) => l.id === leadId);
     if (!lead) return;
+    if (drawerBackdrop.hidden) previousFocus = document.activeElement;
     activeLeadId = leadId;
+    note.value = lead.note || '';
+    noteStatus.textContent = '';
+    taskText.value = '';
+    document.getElementById('drawer-reply-input').value = '';
     document.getElementById('drawer-source').textContent = `${lead.source} · #${lead.id}`;
     document.getElementById('drawer-title').textContent = lead.title;
     document.getElementById('drawer-client').textContent = `${lead.client} · ${lead.contact} · ${lead.created}`;
@@ -459,6 +552,16 @@
     });
     drawerBudget.value = String(lead.budget);
 
+    drawerBackdrop.hidden = false;
+    workspace.inert = true;
+    renderTasks(lead);
+    renderDrawerChat(lead);
+    document.querySelector('.drawer-body').scrollTop = 0;
+    document.getElementById('close-drawer-btn').focus();
+  }
+
+  function renderTasks(lead) {
+    refreshTaskCount(lead);
     drawerTasks.replaceChildren();
     (lead.tasks || []).forEach((task) => {
       const lbl = document.createElement('label');
@@ -468,6 +571,8 @@
       cb.checked = task.done;
       cb.addEventListener('change', () => {
         task.done = cb.checked;
+        refreshTaskCount(lead);
+        save();
         lbl.classList.toggle('is-done', task.done);
       });
       const sp = document.createElement('span');
@@ -476,9 +581,26 @@
       drawerTasks.append(lbl);
     });
 
-    renderDrawerChat(lead);
-    drawerBackdrop.hidden = false;
   }
+
+  document.getElementById('task-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = taskText.value.trim();
+    const lead = activeLead();
+    if (!text || !lead) return;
+    lead.tasks.push({ text, done: false });
+    taskText.value = '';
+    renderTasks(lead);
+    save();
+    taskText.focus();
+  });
+  note.addEventListener('input', () => {
+    const lead = activeLead();
+    if (!lead) return;
+    lead.note = note.value;
+    refreshTaskCount(lead);
+    noteStatus.textContent = save() ? 'Сохранено в браузере' : 'Изменения только до перезагрузки';
+  });
 
   function renderDrawerChat(lead) {
     drawerChat.replaceChildren();
@@ -497,8 +619,14 @@
   drawerBudget.addEventListener('change', () => {
     const lead = leads.find((l) => l.id === activeLeadId);
     if (!lead) return;
-    lead.budget = Math.max(500, Number(drawerBudget.value) || lead.budget);
+    const value = Number(drawerBudget.value);
+    if (!Number.isFinite(value) || value < 500) {
+      drawerBudget.value = String(lead.budget);
+      return;
+    }
+    lead.budget = Math.round(value);
     renderAll();
+    drawerBudget.value = String(lead.budget);
     showToast(`Бюджет сделки #${lead.id} обновлён: ${fmtRub(lead.budget)}`);
   });
 
@@ -512,15 +640,27 @@
     input.value = '';
     renderDrawerChat(lead);
     addBotLog(`Ответ отправлен клиенту ${lead.client}`);
-    showToast(`Сообщение отправлено в Telegram (${lead.contact})`);
+    save();
+    showToast('Ответ добавлен в демо-чат');
   });
 
-  document.getElementById('close-drawer-btn').addEventListener('click', () => { drawerBackdrop.hidden = true; });
-  drawerBackdrop.addEventListener('click', (e) => { if (e.target === drawerBackdrop) drawerBackdrop.hidden = true; });
+  function closeDrawer() {
+    if (drawerBackdrop.hidden) return;
+    drawerBackdrop.hidden = true;
+    workspace.inert = false;
+    if (searchQuery) renderFiltered();
+    const fallback = document.querySelector('.view-panel:not(.is-hidden) [data-lead="' + activeLeadId + '"]');
+    const target = previousFocus?.isConnected && previousFocus !== document.body ? previousFocus : fallback;
+    (target || document.getElementById('open-commands')).focus({ preventScroll:true });
+    activeLeadId = null;
+  }
+  document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', e => { if (e.target === drawerBackdrop) closeDrawer(); });
 
   // Live Interactive Telegram Bot Simulator
   const tgMessagesEl = document.getElementById('tg-messages');
   function appendTgMsg(text, who) {
+    messages.push({ text, who });
     const div = document.createElement('div');
     div.className = `tg-msg ${who === 'user' ? 'tg-msg-user' : 'tg-msg-bot'}`;
     div.textContent = text;
@@ -534,28 +674,26 @@
     const budget = numMatch ? Number(numMatch[1]) : 18000;
     const shortTitle = text.length > 52 ? `${text.slice(0, 52)}...` : text;
 
-    setTimeout(() => {
-      const lead = {
-        id: nextId++,
-        client: 'Демо-клиент Telegram',
-        contact: '@demo_client',
-        title: shortTitle,
-        budget,
-        source: 'Telegram-бот',
-        stage: 'new',
-        created: `Только что (${nowTime()})`,
-        tasks: [{ text: 'Отправить КП и живые примеры работ', done: false }],
-        chat: [
-          { from: 'client', text },
-          { from: 'me', text: `Заявка #${nextId - 1} принята! Ориентир ${fmtRub(budget)}, передал менеджеру в CRM.` },
-        ],
-      };
-      leads.unshift(lead);
-      appendTgMsg(`Принято! Создана заявка #${lead.id} (бюджет ${fmtRub(budget)}). Карточка уже появилась в колонке «Новые» на Канбан-доске!`, 'bot');
-      addBotLog(`Telegram-бот создал лид #${lead.id} (${fmtRub(budget)})`);
-      showToast(`Новый лид #${lead.id} из Telegram-бота (+${fmtRub(budget)})`);
-      renderAll();
-    }, 450);
+    const lead = {
+      id: nextId++,
+      client: 'Демо-клиент Telegram',
+      contact: '@demo_client',
+      title: shortTitle,
+      budget,
+      source: 'Telegram-бот',
+      stage: 'new',
+      created: `Только что (${nowTime()})`,
+      tasks: [{ text: 'Отправить КП и живые примеры работ', done: false }],
+      chat: [
+        { from: 'client', text },
+        { from: 'me', text: `Заявка #${nextId - 1} принята! Ориентир ${fmtRub(budget)}, передал менеджеру в CRM.` },
+      ],
+    };
+    leads.unshift(lead);
+    appendTgMsg(`Принято! Создана заявка #${lead.id} (бюджет ${fmtRub(budget)}). Карточка уже появилась в колонке «Новые» на Канбан-доске!`, 'bot');
+    addBotLog(`Telegram-бот создал лид #${lead.id} (${fmtRub(budget)})`);
+    showToast(`Новый лид #${lead.id} из Telegram-бота (+${fmtRub(budget)})`);
+    renderAll();
   }
 
   document.querySelectorAll('.tg-quick-btn').forEach((btn) => {
@@ -572,7 +710,7 @@
 
   // Navigation
   const viewTitles = {
-    kanban: 'Воронка заявок (Drag & Drop)',
+    kanban: 'Воронка заявок',
     table: 'Таблица всех заявок',
     analytics: 'Аналитика, выручка и источники',
     bot: 'Живой симулятор Telegram-бота',
@@ -580,22 +718,35 @@
 
   function switchView(v) {
     activeView = v;
+    document.querySelector('.topbar-sub').textContent = {
+      kanban: 'Перетаскивайте карточки между этапами или откройте сделку для работы с задачами.',
+      table: 'Нажмите на строку, чтобы открыть карточку сделки.',
+      analytics: 'Суммы по каналам и этапам обновляются при изменении сделок.',
+      bot: 'Отправьте тестовый запрос и проверьте новую сделку в воронке.',
+    }[v];
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === v));
     document.getElementById('view-title').textContent = viewTitles[v];
     document.getElementById('main-toolbar').classList.toggle('is-hidden', v === 'analytics' || v === 'bot');
     ['kanban', 'table', 'analytics', 'bot'].forEach((id) => {
       document.getElementById(`view-${id}`).classList.toggle('is-hidden', id !== v);
     });
+    if (v === 'bot') tgMessagesEl.scrollTop = tgMessagesEl.scrollHeight;
+    save();
   }
 
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
-  document.getElementById('jump-to-kanban-btn').addEventListener('click', () => switchView('kanban'));
+  document.getElementById('jump-to-kanban-btn').addEventListener('click', () => {
+    clearFilters();
+    renderFiltered();
+    switchView('kanban');
+  });
 
   // Theme Toggle
   document.getElementById('theme-toggle').addEventListener('click', () => {
     const html = document.documentElement;
     const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
     html.dataset.theme = next;
+    save();
     showToast(next === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема');
   });
 
@@ -604,10 +755,11 @@
     chip.addEventListener('click', () => {
       activeSource = chip.dataset.source;
       document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c === chip));
-      renderAll();
+      renderFiltered();
+      save();
     });
   });
-  document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderAll(); });
+  document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderFiltered(); save(); });
 
   // Quick simulate button in sidebar
   document.getElementById('simulate-bot-btn').addEventListener('click', () => {
@@ -622,6 +774,8 @@
       chat: [{ from: 'client', text: tpl.title }],
     };
     leads.unshift(newLead);
+    clearFilters();
+    switchView('kanban');
     addBotLog(`Новый лид #${newLead.id} от ${newLead.client} (${fmtRub(newLead.budget)})`);
     showToast(`Пришла заявка #${newLead.id} из Telegram (${fmtRub(newLead.budget)})`);
     renderAll();
@@ -667,11 +821,142 @@
     showToast(`Заявка #${lead.id} добавлена в воронку`);
     e.target.reset();
     leadDialog.close();
+    clearFilters();
+    switchView('kanban');
     renderAll();
   });
 
-  appendTgMsg('Здравствуйте! Я демо-бот LeadFlow. Опишите любую задачу и бюджет — я сразу создам заявку в CRM и покажу, как работает связка.', 'bot');
-  addBotLog('Вебхук Telegram-бота активен (aiogram 3 + PostgreSQL)');
-  addBotLog('Заявка #107 от Артёма Кузнецова принята за 1,1 сек');
+  function syncFilters() {
+    document.getElementById('search-input').value = searchQuery;
+    document.querySelectorAll('.chip').forEach(chip => chip.classList.toggle('is-active',chip.dataset.source === activeSource));
+  }
+
+  function clearFilters() {
+    activeSource = 'all';
+    searchQuery = '';
+    syncFilters();
+  }
+
+  function seed() {
+    appendTgMsg('Здравствуйте! Я демо-бот LeadFlow. Опишите задачу и бюджет, и я создам заявку в CRM.', 'bot');
+    addBotLog('Симулятор Telegram подключён');
+    addBotLog('Принята заявка #107 от Артёма Кузнецова');
+  }
+
+  const reset = document.getElementById('reset-dialog');
+  document.getElementById('reset-demo').addEventListener('click', () => reset.showModal());
+  document.getElementById('cancel-reset').addEventListener('click', () => reset.close());
+  document.getElementById('confirm-reset').addEventListener('click', () => {
+    reset.close();
+    leads = structuredClone(examples);
+    simIndex = 0;
+    nextId = 109;
+    history = [];
+    messages = [];
+    document.documentElement.dataset.theme = 'light';
+    botLogEl.replaceChildren();
+    tgMessagesEl.replaceChildren();
+    toastStackEl.replaceChildren();
+    document.querySelectorAll('form').forEach(form => form.reset());
+    clearFilters();
+    seed();
+    switchView('kanban');
+    renderAll();
+    showToast('Исходные сделки восстановлены');
+  });
+
+  const palette = document.getElementById('commands');
+  const query = document.getElementById('command-query');
+  const results = document.getElementById('command-results');
+  let entries = [], cursor = 0;
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.getElementById('command-shortcut').textContent = '⌘ K';
+
+  function highlight(index) {
+    if (!entries.length) return;
+    cursor = (index + entries.length) % entries.length;
+    Array.from(results.children).forEach((row,i) => row.setAttribute('aria-selected', String(i === cursor)));
+    const selected = results.children[cursor];
+    query.setAttribute('aria-activedescendant', selected.id);
+    selected.scrollIntoView({ block: 'nearest' });
+  }
+  function execute(index) {
+    const item = entries[index];
+    if (!item) return;
+    palette.close();
+    if (!item.lead && !item.theme) closeDrawer();
+    item.run();
+  }
+  function searchCommands() {
+    const term = query.value.trim().toLowerCase();
+    const actions = [
+      { title:'Тест-лид из Telegram', detail:'Быстро создать заявку', run:() => document.getElementById('simulate-bot-btn').click() },
+      { title:'Новая заявка', detail:'Ввести вручную', run:() => leadDialog.showModal() },
+      ...Object.entries(viewTitles).map(([v,title]) => ({
+        title, detail:'Перейти в раздел', keywords:v === 'kanban' ? 'канбан' : v, run:() => switchView(v),
+      })),
+      { title:'Сменить тему', detail:document.documentElement.dataset.theme === 'dark' ? 'Светлая' : 'Тёмная',
+        theme:true, keywords:'тема светлая темная тёмная', run:() => document.getElementById('theme-toggle').click() },
+    ];
+    entries = actions.filter(a => [a.title,a.detail,a.keywords].join(' ').toLowerCase().includes(term));
+    for (const lead of leads) {
+      if (!matches(lead,term)) continue;
+      entries.push({ lead:true, title:'#' + lead.id + ' · ' + lead.client, detail:lead.title, run:() => openDrawer(lead.id) });
+    }
+    query.removeAttribute('aria-activedescendant');
+    results.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Ничего не найдено. Попробуйте имя или номер сделки.';
+      results.append(empty);
+      return;
+    }
+    entries.forEach((item,i) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.tabIndex = -1;
+      row.setAttribute('role','option');
+      row.id = 'command-' + i;
+      const title = document.createElement('strong'), detail = document.createElement('span');
+      title.textContent = item.title;
+      detail.textContent = item.detail;
+      row.append(title,detail);
+      row.addEventListener('click', () => execute(i));
+      results.append(row);
+    });
+    highlight(0);
+  }
+  function toggleCommands() {
+    if (leadDialog.open || reset.open) return;
+    if (palette.open) return palette.close();
+    query.value = '';
+    palette.showModal();
+    query.focus();
+    searchCommands();
+  }
+  document.getElementById('open-commands').addEventListener('click',toggleCommands);
+  document.getElementById('close-commands').addEventListener('click',() => palette.close());
+  palette.addEventListener('click',e => { if (e.target === palette) palette.close(); });
+  query.addEventListener('input',searchCommands);
+  query.addEventListener('keydown',e => {
+    if (e.isComposing || !['ArrowUp','ArrowDown','Enter'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Enter') execute(cursor);
+    else highlight(cursor + (e.key === 'ArrowDown' ? 1 : -1));
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      if (!e.repeat) toggleCommands();
+    } else if (e.key === 'Escape' && !e.isComposing) {
+      if (palette.open) {
+        e.preventDefault();
+        palette.close();
+      } else if (!drawerBackdrop.hidden) closeDrawer();
+    }
+  });
+
+  if (!restore()) seed();
+  syncFilters();
+  switchView(activeView);
   renderAll();
 })();

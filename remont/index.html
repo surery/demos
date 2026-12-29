@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>МастерДом — Архитектурный ремонт квартир и домов под ключ в СПб</title>
   <meta name="description" content="Капитальный и дизайнерский ремонт квартир, пентхаусов и загородных домов до 500 м² в Санкт-Петербурге. Интерактивная 3D-модель, сравнение До/После и точный калькулятор сметы.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -80,30 +78,41 @@
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow eyebrow-light">Интерактивная 3D-визуализация</div>
-            <h2>Покрутите 3D-модель квартиры и изучите слои ремонта</h2>
+            <div class="eyebrow eyebrow-light">Квартира 68 м² · Интерактивный макет</div>
+            <h2>Одна квартира, три этапа ремонта</h2>
           </div>
-          <p class="section-note section-note-light">Зажмите и вращайте макет мышкой или пальцем. Переключайте слои «Чистовая», «Инженерия» и «Черновая» и нажимайте на комнаты для деталей.</p>
+          <p class="section-note section-note-light">Выберите отделку и время суток. Нажмите на комнату, чтобы рассмотреть детали и узнать стоимость работ.</p>
         </div>
 
         <div class="model-layout reveal">
           <div class="stage-card">
             <div class="stage-toolbar">
-              <div class="layer-tabs" role="tablist" aria-label="Слои 3D-модели">
-                <button type="button" class="layer-tab is-active" data-layer="finished">Чистовая отделка</button>
-                <button type="button" class="layer-tab" data-layer="engineering">Инженерия и сети</button>
-                <button type="button" class="layer-tab" data-layer="raw">Черновая (До)</button>
+              <div class="layer-tabs" role="group" aria-label="Слои 3D-модели">
+                <button type="button" class="layer-tab is-active" data-layer="finished">Чистовая</button>
+                <button type="button" class="layer-tab" data-layer="engineering">Инженерия</button>
+                <button type="button" class="layer-tab" data-layer="raw">Черновая</button>
               </div>
-              <div class="stage-controls">
-                <button type="button" class="icon-btn" id="model-auto-btn" aria-pressed="true" title="Автовращение">Авто</button>
-                <button type="button" class="icon-btn" id="model-top-btn" title="Вид сверху (План)">План сверху</button>
-                <button type="button" class="icon-btn" id="model-reset-btn" title="Сбросить ракурс">Сброс</button>
+              <div class="stage-controls" role="group" aria-label="Освещение">
+                <button type="button" class="icon-btn" data-time="day">☼ День</button>
+                <button type="button" class="icon-btn" data-time="night">☾ Вечер</button>
               </div>
             </div>
 
             <div class="viewport-3d" id="viewport-3d" tabindex="0" aria-label="Интерактивная WebGL 3D-модель квартиры">
-              <div class="drag-hint">ЛКМ: вращать 360° · Колесо: зум · Клик по комнате: приблизить</div>
+              <div class="dimensions" hidden><span>10.0 м</span><span>6.8 м</span></div>
             </div>
+            <div class="stage-controls camera-controls">
+              <button type="button" class="icon-btn" id="model-auto-btn" aria-pressed="true" title="Автовращение">Авто</button>
+              <button type="button" class="icon-btn" id="model-pins-btn">Метки</button>
+              <button type="button" class="icon-btn" id="model-top-btn" title="Вид сверху (План)">План сверху</button>
+              <button type="button" class="icon-btn" id="model-reset-btn" title="Сбросить ракурс">Сброс</button>
+            </div>
+            <div class="finishes" role="group" aria-label="Стиль отделки">
+              <button type="button" data-finish="scandi" aria-pressed="true">Тёплый сканди</button>
+              <button type="button" data-finish="graphite" aria-pressed="false">Графит и бетон</button>
+              <button type="button" data-finish="travertine" aria-pressed="false">Светлый травертин</button>
+            </div>
+            <p class="stage-help" id="stage-help">Вращайте макет пальцем или мышью · Приближайте щипком или колесом</p>
           </div>
 
           <!-- Room Inspector Sidebar -->
@@ -531,7 +540,7 @@
         <button type="button" class="modal-close" id="close-case-dialog" aria-label="Закрыть">&times;</button>
       </div>
       <div class="case-modal-grid">
-        <img id="case-modal-img" class="case-modal-img" src="" alt="">
+        <img id="case-modal-img" class="case-modal-img" src="img/hero_interior.jpg" alt="">
         <div>
           <p class="case-modal-desc" id="case-modal-desc"></p>
           <div class="case-breakdown" id="case-modal-breakdown"></div>

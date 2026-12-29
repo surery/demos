@@ -36,7 +36,7 @@ import { initApartment3D } from './model3d.js';
   // 2. Interactive 3D Apartment Model
   const ROOMS = {
     living: {
-      kicker: 'Выбрана зона · 26 м²',
+      short: 'Гостиная', area: 26,
       title: 'Гостиная-студия',
       desc: 'Выравнивание стен по маякам под покраску Dulux, инженерная доска «английская ёлка», теневой профиль EuroKraab и встроенные трековые светильники.',
       cost: '410 000 ₽',
@@ -49,7 +49,7 @@ import { initApartment3D } from './model3d.js';
       ],
     },
     kitchen: {
-      kicker: 'Выбрана зона · 18 м²',
+      short: 'Кухня', area: 18,
       title: 'Кухня-столовая',
       desc: 'Подготовка под встраиваемую кухню с точностью до миллиметра: выводы воды, вентиляции, отдельные автоматы на духовой шкаф и индукцию.',
       cost: '320 000 ₽',
@@ -62,7 +62,7 @@ import { initApartment3D } from './model3d.js';
       ],
     },
     bedroom: {
-      kicker: 'Выбрана зона · 16 м²',
+      short: 'Спальня', area: 16,
       title: 'Мастер-спальня',
       desc: 'Акустический комфорт и мягкий сценарий света: каркасная шумоизоляция смежной стены, проходные выключатели у кровати и шпонированные рейки.',
       cost: '265 000 ₽',
@@ -75,7 +75,7 @@ import { initApartment3D } from './model3d.js';
       ],
     },
     bath: {
-      kicker: 'Выбрана зона · 8 м²',
+      short: 'Санузел', area: 8,
       title: 'Спа-санузел',
       desc: 'Надёжная коллекторная инженерия Rehau с защитой от протечек Нептун, душевая в строительном исполнении и запилы плитки под 45°.',
       cost: '295 000 ₽',
@@ -94,53 +94,66 @@ import { initApartment3D } from './model3d.js';
   const topBtn = document.getElementById('model-top-btn');
   const resetBtn = document.getElementById('model-reset-btn');
 
-  let viewer3d = null;
-  try {
-    viewer3d = initApartment3D({
-      container: viewport3d,
-      onRoomSelect: (roomKey) => {
-        selectRoom(roomKey, false);
-        autoBtn.setAttribute('aria-pressed', 'false');
-      },
+  const pinsBtn = document.getElementById('model-pins-btn');
+  const help = document.getElementById('stage-help');
+  const hint = help.textContent;
+  const layerTabs = document.querySelectorAll('.layer-tab');
+  const times = document.querySelectorAll('[data-time]');
+  const finishes = document.querySelectorAll('[data-finish]');
+  const press = (btn, yes) => btn.setAttribute('aria-pressed', String(yes));
+  let viewer3d;
+  function renderControls(state) {
+    press(autoBtn, state.auto);
+    press(topBtn, state.plan);
+    press(pinsBtn, state.pins);
+    layerTabs.forEach(tab => {
+      tab.classList.toggle('is-active', tab.dataset.layer === state.layer);
+      press(tab, tab.dataset.layer === state.layer);
     });
-  } catch (err) {
-    console.error('3D init error:', err);
+    times.forEach(btn => press(btn, state.night === (btn.dataset.time === 'night')));
+    help.textContent = state.layer === 'engineering'
+      ? 'Красный — отопление · Голубой — вода · Янтарный — электрика'
+      : state.plan ? '10.0 м × 6.8 м · Выберите комнату для перехода в 3D' : hint;
   }
-
-  autoBtn.addEventListener('click', () => {
-    if (!viewer3d) return;
-    const next = !viewer3d.isAutoRotate();
-    viewer3d.setAutoRotate(next);
-    autoBtn.setAttribute('aria-pressed', String(next));
-  });
-
-  if (topBtn) {
-    topBtn.addEventListener('click', () => {
-      if (!viewer3d) return;
-      viewer3d.topViewCamera();
-      autoBtn.setAttribute('aria-pressed', 'false');
-    });
+  function startViewer() {
+    try {
+      viewer3d = initApartment3D({
+        container: viewport3d, info: ROOMS, onChange: renderControls,
+        onRoomSelect: id => {
+          selectRoom(({ collector: 'bath', panel: 'living' })[id] || id, false);
+          viewer3d.focusRoom(id);
+        },
+      });
+    } catch (error) {
+      viewport3d.textContent = 'Для просмотра макета включите WebGL в настройках браузера.';
+      viewport3d.closest('.stage-card').querySelectorAll('button').forEach(btn => { btn.disabled = true; });
+      help.textContent = 'Стоимость и состав работ доступны в карточках комнат.';
+      console.warn('3D-модель недоступна', error);
+    }
   }
+  const viewerObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    viewerObserver.disconnect();
+    startViewer();
+  }, { rootMargin: '480px' });
+  viewerObserver.observe(viewport3d);
 
-  resetBtn.addEventListener('click', () => {
-    if (!viewer3d) return;
-    viewer3d.resetCamera();
-    autoBtn.setAttribute('aria-pressed', 'true');
-  });
-
-  document.querySelectorAll('.layer-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.layer-tab').forEach((t) => t.classList.remove('is-active'));
-      tab.classList.add('is-active');
-      if (viewer3d) viewer3d.setLayer(tab.dataset.layer);
-    });
-  });
+  autoBtn.addEventListener('click', () => viewer3d?.toggleAuto());
+  topBtn.addEventListener('click', () => viewer3d?.togglePlan());
+  pinsBtn.addEventListener('click', () => viewer3d?.togglePins());
+  resetBtn.addEventListener('click', () => viewer3d?.resetCamera());
+  times.forEach(btn => btn.addEventListener('click', () => viewer3d?.setTime(btn.dataset.time === 'night')));
+  layerTabs.forEach(tab => tab.addEventListener('click', () => viewer3d?.setLayer(tab.dataset.layer)));
+  finishes.forEach(btn => btn.addEventListener('click', () => {
+    viewer3d?.setStyle(btn.dataset.finish);
+    finishes.forEach(other => press(other, other === btn));
+  }));
 
   function selectRoom(roomKey, fly = true) {
     const info = ROOMS[roomKey];
     if (!info) return;
     document.querySelectorAll('.room-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.room === roomKey));
-    document.getElementById('room-kicker').textContent = info.kicker;
+    document.getElementById('room-kicker').textContent = `Выбрана зона · ${info.area} м²`;
     document.getElementById('room-title').textContent = info.title;
     document.getElementById('room-desc').textContent = info.desc;
     document.getElementById('room-cost').textContent = info.cost;
@@ -153,8 +166,7 @@ import { initApartment3D } from './model3d.js';
       ul.append(li);
     });
     if (viewer3d && fly) {
-      viewer3d.focusRoom(roomKey, true);
-      autoBtn.setAttribute('aria-pressed', 'false');
+      viewer3d.focusRoom(roomKey);
     }
   }
 

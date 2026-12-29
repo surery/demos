@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LeadFlow — AI CRM, Канбан и интерактивный Telegram-бот</title>
   <meta name="description" content="Профессиональная мини-CRM с Drag-and-Drop канбаном, живым симулятором Telegram-бота, карточками сделок, SVG-графиками, тёмной темой и экспортом CSV.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,11 +23,16 @@
         <button type="button" class="theme-btn" id="theme-toggle" title="Переключить тему" aria-label="Переключить светлую или тёмную тему">Тема</button>
       </div>
 
+      <button type="button" class="command-trigger" id="open-commands" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        Команды <kbd id="command-shortcut">Ctrl K</kbd>
+      </button>
+
       <nav class="side-nav" aria-label="Разделы CRM">
-        <button type="button" class="nav-btn is-active" data-view="kanban">Канбан-доска <span class="nav-badge" id="nav-count">8</span></button>
-        <button type="button" class="nav-btn" data-view="table">Таблица заявок</button>
-        <button type="button" class="nav-btn" data-view="analytics">Аналитика и графики</button>
-        <button type="button" class="nav-btn" data-view="bot">Симулятор Telegram-бота</button>
+        <button type="button" class="nav-btn is-active" data-view="kanban">Канбан <span class="nav-badge" id="nav-count">8</span></button>
+        <button type="button" class="nav-btn" data-view="table">Таблица</button>
+        <button type="button" class="nav-btn" data-view="analytics">Аналитика</button>
+        <button type="button" class="nav-btn" data-view="bot">Telegram-бот</button>
       </nav>
 
       <!-- Mini Live Bot Widget -->
@@ -48,7 +51,8 @@
       </div>
 
       <div class="sidebar-foot">
-        Портфолио · Михаил Доманин
+        <span id="storage-status">Демо · Данные в этом браузере</span>
+        <button type="button" id="reset-demo">Сбросить демо</button>
       </div>
     </aside>
 
@@ -57,7 +61,7 @@
       <header class="topbar">
         <div>
           <h1 id="view-title">Воронка заявок</h1>
-          <p class="topbar-sub">Перетаскивайте карточки мышкой между этапами или нажмите на любую сделку для открытия чата и задач</p>
+          <p class="topbar-sub">Перетащите сделку на следующий этап или откройте её для работы с задачами</p>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn btn-outline" id="export-csv-btn">Экспорт CSV</button>
@@ -227,8 +231,18 @@
         </div>
 
         <div class="drawer-section">
-          <div class="drawer-sec-title">Чек-лист по сделке</div>
+          <div class="drawer-sec-title">Чек-лист <span id="task-count"></span></div>
           <div id="drawer-tasks" class="task-list"></div>
+          <form id="task-form" class="drawer-reply-row">
+            <input id="task-text" class="input" placeholder="Новый пункт чек-листа" aria-label="Новый пункт чек-листа" maxlength="240" required autocomplete="off">
+            <button type="submit" class="btn btn-outline">Добавить</button>
+          </form>
+        </div>
+
+        <div class="drawer-section">
+          <label class="drawer-sec-title" for="drawer-note">Заметка по сделке</label>
+          <textarea class="input" id="drawer-note" rows="3" maxlength="4000" placeholder="Договорённости, сроки и следующий шаг"></textarea>
+          <div class="note-status" id="note-status" role="status"></div>
         </div>
 
         <div class="drawer-section">
@@ -274,6 +288,25 @@
         </div>
         <button type="submit" class="btn btn-primary btn-full">Сохранить в CRM</button>
       </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal-dialog palette" id="commands" aria-label="Палитра команд">
+    <div class="command-bar">
+      <input id="command-query" role="combobox" aria-controls="command-results" aria-expanded="true" aria-autocomplete="list" aria-label="Поиск сделок и команд" placeholder="Найти сделку или команду…" autocomplete="off" autofocus>
+      <button type="button" id="close-commands" aria-label="Закрыть команды">Esc</button>
+    </div>
+    <div id="command-results" role="listbox" aria-label="Команды и сделки"></div>
+    <div class="command-help">↑ ↓ &nbsp; Выбор &nbsp; · &nbsp; Enter &nbsp; Выполнить</div>
+  </dialog>
+  <dialog id="reset-dialog" class="modal-dialog" aria-labelledby="reset-title">
+    <div class="modal-inner">
+      <div class="modal-head"><h2 id="reset-title">Вернуть исходное демо?</h2></div>
+      <p>Ваши заявки, заметки и переписка в этом демо будут удалены. Вернутся восемь исходных сделок и светлая тема.</p>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline" id="cancel-reset" autofocus>Отмена</button>
+        <button type="button" class="btn btn-primary" id="confirm-reset">Сбросить демо</button>
+      </div>
     </div>
   </dialog>
 
