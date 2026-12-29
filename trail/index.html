@@ -1,42 +1,91 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ДАЛЬ — авторские путешествия по России</title>
-<meta name="description" content="Камчатка, Алтай и Байкал в маленьких группах. Сравните маршруты, выберите даты и рассчитайте стоимость путешествия.">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script></head>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ДАЛЬ — авторские путешествия по России</title>
+  <meta name="description" content="Камчатка, Алтай и Байкал в маленьких группах. Посмотрите фотодневники, сравните маршруты и соберите план путешествия.">
+  <meta name="theme-color" content="#141718">
+  <meta property="og:image" content="https://surery.github.io/demos/trail/photos/39.webp">
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="photos.js"></script>
+  <script defer src="app.js"></script>
+</head>
 <body>
 <header id="top">
-<img class="scene active" src="0.jpg" alt="" fetchpriority="high">
-<img class="scene" src="1.jpg" alt=""><img class="scene" src="2.jpg" alt="">
-<nav><a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a>
-<div class="links"><a href="#routes">Маршруты</a><a href="#about">О клубе</a><a href="#faq">Вопросы</a></div>
-<button class="outline" id="saved">Моя поездка <svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
-<button id="menu" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button></nav>
-<div class="intro" aria-live="polite">
-<small>Авторские путешествия по России</small>
-<h1>Камчатка</h1><p id="subtitle"></p>
-<div id="facts"></div>
-<button class="cta" id="discover">Смотреть тур <span>↗</span></button>
-</div>
-<div class="controls">
-<button class="round" id="prev" aria-label="Предыдущий тур">←</button>
-<button class="round" id="next" aria-label="Следующий тур">→</button>
-<b id="number">01</b><div class="track"><div></div></div>03
-<button id="preview"></button>
-</div>
+  <div class="scenery" aria-hidden="true">
+    <img class="active" src="photos/39.webp" fetchpriority="high" alt="">
+    <img src="photos/14.webp" fetchpriority="low" alt="">
+    <img src="photos/56.webp" fetchpriority="low" alt="">
+  </div>
+  <nav>
+    <a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a>
+    <div class="links" id="links"><a href="#routes">Маршруты</a><a href="#about">О клубе</a><a href="#journal">Фотодневник</a><a href="#faq">Вопросы</a></div>
+    <button class="outline" id="saved"><span data-icon="save"></span>Моя поездка</button>
+    <button id="menu" aria-label="Меню" aria-controls="links" aria-expanded="false" data-icon="menu"></button>
+  </nav>
+  <div class="intro">
+    <div class="label">Авторские путешествия по России</div>
+    <div id="copy" aria-live="polite">
+      <h1>Камчатка</h1>
+      <p id="subtitle">От чёрного песка Тихого океана до кратеров действующих вулканов</p>
+      <div id="facts"></div>
+    </div>
+    <div class="actions">
+      <button class="cta" id="discover">Смотреть тур <span data-icon="diagonal"></span></button>
+      <button id="watch"><i class="round" data-icon="play"></i>Фотодневник</button>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="pager">
+      <button class="round" id="prev" aria-label="Предыдущий тур" data-icon="left"></button>
+      <button class="round" id="next" aria-label="Следующий тур" data-icon="right"></button>
+      <b id="number">01</b><div class="track"><div></div></div>03
+    </div>
+    <div id="thumbs" aria-label="Направления"></div>
+  </div>
 </header>
 <main>
-<section id="routes"><small>Сезон 2027</small><h2>Куда отправимся?</h2>
-<div id="cards"></div></section>
-<section id="about"><div><small>О клубе «Даль»</small><h2>Маленькие группы.<br>Большие планы.</h2></div>
-<div><p>Мы собираем до десяти человек и едем туда, где утро начинается с вида на вулкан, шума Катуни или треска байкальского льда.</p><p>Днём идём налегке с местным гидом. Багаж едет отдельно, а вечером нас ждут тёплый дом и ужин за общим столом.</p></div></section>
-<section id="faq"><small>До старта</small><h2>Частые вопросы</h2>
-<details><summary>Что входит в стоимость?</summary>Проживание по двое, завтраки и ужины, все переезды от точки сбора, работа гида и экскурсии по программе. Билеты до места встречи, обеды и страховка оплачиваются отдельно.</details>
-<details><summary>Можно приехать одному?</summary>Да. Подберём соседа или соседку для двухместного номера. Вечером в день приезда вся группа знакомится за ужином.</details>
-<details><summary>Как выбрать маршрут по силам?</summary>Байкал подойдёт для коротких прогулок с переездами. На Алтае закладываем до четырёх часов пешком в день. На Камчатке есть длинные подъёмы по вулканическому шлаку.</details>
-<details><summary>Как сохранить расчёт?</summary>Выберите тур, даты и число участников. Сохранённый план останется в разделе «Моя поездка» в этом браузере. Это демо, места не бронируются.</details>
-</section></main>
-<footer><a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a><a href="../">Демо-проект · В портфолио ↗</a></footer>
-<dialog aria-labelledby="tour"><button class="round" id="close" aria-label="Закрыть">×</button><div id="panel"></div></dialog>
+  <section id="routes">
+    <div class="label">Сезон 2027</div>
+    <div class="heading"><h2>Куда отправимся?</h2>
+      <button class="outline" id="match"><span data-icon="tune"></span>Подобрать тур</button>
+    </div>
+    <div id="cards"></div>
+  </section>
+  <section id="about">
+    <div class="portrait"><img loading="lazy" src="photos/35.webp" alt="Путешественник перед заснеженным массивом Вачкажец на Камчатке"></div>
+    <div class="story">
+      <div class="label">Клуб путешествий «Даль»</div>
+      <h2>Ближе к месту.<br>Ближе друг к другу.</h2>
+      <p>На Камчатке подстраиваемся под океан. На Байкале выходим к скалам до рассвета. На Алтае оставляем время на незапланированные остановки у реки.</p>
+      <p>Нас всего десять, поэтому легко поменять планы и задержаться там, где особенно хорошо. Днём ходим налегке с местным гидом, а за ужином выбираем лучший кадр дня.</p>
+      <a class="textlink" href="#journal">Листать фотодневник <span data-icon="down"></span></a>
+    </div>
+  </section>
+  <section id="journal">
+    <div class="label">Россия в объективе</div>
+    <div class="heading"><h2>Фотодневник</h2><div class="tabs" id="regions"></div></div>
+    <div id="mosaic"></div>
+    <button class="textlink" id="allphotos"></button>
+  </section>
+  <section id="faq">
+    <div><div class="label">До старта</div><h2>Вопросы <br>о поездке</h2></div>
+    <div id="questions">
+      <details><summary>Что входит в стоимость?</summary><p>Размещение по двое, завтраки и ужины, все переезды от точки сбора, работа гида и экскурсии по программе. Билеты до места встречи, обеды и страховка оплачиваются отдельно.</p></details>
+      <details><summary>Можно приехать одному?</summary><p>Да. Подберём соседа или соседку для двухместного номера. Вечером в день приезда вся группа знакомится за ужином.</p></details>
+      <details><summary>Как выбрать маршрут по силам?</summary><p>На Байкале — короткие прогулки с переездами. На Алтае закладываем до четырёх часов пешком в день. На Камчатке есть длинные подъёмы по вулканическому шлаку. Подбор тура учитывает ваш темп, время года и бюджет.</p></details>
+      <details><summary>Что взять с собой?</summary><p>На Алтай и Камчатку пригодятся разношенные треккинговые ботинки, дождевик и тёплый слой. Для зимнего Байкала — утеплённая обувь с нескользкой подошвой, термобельё, варежки и защита от ветра.</p></details>
+      <details><summary>Как сохранить расчёт?</summary><p>Откройте тур, выберите даты и число участников. Сохраните план в разделе «Моя поездка» в этом браузере или скачайте его. Это демонстрационный сайт, места не бронируются.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a>
+  <a href="../">Демо-проект · В портфолио ↗</a>
+  <button id="credits">Авторы фотографий</button>
+  <a class="round" href="#top" aria-label="В начало" data-icon="up"></a>
+</footer>
+<dialog aria-labelledby="tour"><button class="round" id="close" aria-label="Закрыть" data-icon="close"></button><div id="panel"></div></dialog>
 </body></html>

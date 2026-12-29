@@ -1,0 +1,25 @@
+// Регион и сюжет проверены по подписям фотографов на Unsplash.
+const photos = new Map([
+  [2, {"alt":"Корякский вулкан в облаках","by":"Alex Panarin","url":"https://unsplash.com/photos/mountain-peak-peeks-through-the-clouds-at-sunset-16nBFkhGtU8"}],
+  [7, {"alt":"Побережье Тихого океана, Камчатка","by":"Alex Glebov","url":"https://unsplash.com/photos/green-seasores-4rp1MItKyWk"}],
+  [8, {"alt":"Поля горячих источников Камчатки","by":"SnapSaga","url":"https://unsplash.com/photos/a-mountain-with-steam-coming-out-of-the-top-of-it-l6ZxnA-gkuU"}],
+  [9, {"alt":"Млечный Путь над Козельским вулканом","by":"Alex Glebov","url":"https://unsplash.com/photos/snow-covered-mountain-under-blue-sky-uiTEV1jvlGc"}],
+  [14, {"alt":"Речная долина на Алтае","by":"Nick Night","url":"https://unsplash.com/photos/a-river-running-through-a-valley-surrounded-by-mountains-k1QPhErFvMw"}],
+  [16, {"alt":"Река у Чуйского тракта","by":"Ekaterina Sazonova","url":"https://unsplash.com/photos/a-river-running-through-a-forest-VPkOhfacvUs"}],
+  [19, {"alt":"Дорога к горам Алтая","by":"Andrey Strizhkov","url":"https://unsplash.com/photos/a-dirt-road-in-the-middle-of-a-field-with-mountains-in-the-background-WdlFivSNts4"}],
+  [23, {"alt":"Скала Шаманка, Байкал","by":"Anton Rybakov","url":"https://unsplash.com/photos/a-group-of-people-walking-on-a-snowy-mountain-SKEYcK7SMl8"}],
+  [30, {"alt":"Байкальские трещины","by":"Anastasia Zolotukhina","url":"https://unsplash.com/photos/a-frozen-lake-with-mountains-in-the-background-vPoROmdWsko"}],
+  [31, {"alt":"Рассвет на Байкале","by":"Oleksandr Sushko","url":"https://unsplash.com/photos/an-aerial-view-of-a-snow-covered-lake-HfaGD3Z-QBU"}],
+  [34, {"alt":"Люди на тихоокеанском побережье Камчатки","by":"SnapSaga","url":"https://unsplash.com/photos/people-on-a-beach-sR6OMR1haGg"}],
+  [35, {"alt":"Вачкажец, Камчатка","by":"Alex Glebov","url":"https://unsplash.com/photos/man-standing-by-an-open-door-of-vehicle-facing-snowy-mountain-sWT9Lm98WaE"}],
+  [37, {"alt":"Скалы у берегов Камчатки","by":"SnapSaga","url":"https://unsplash.com/photos/a-group-of-mountains-sitting-next-to-a-body-of-water-Wkf1rrMuBPA"}],
+  [39, {"alt":"Корякский вулкан в вечернем свете","by":"Daniil Silantev","url":"https://unsplash.com/photos/aerial-photography-of-volcanic-eruption-hlFz_59rV4U"}],
+  [53, {"alt":"На льду в Ольхонском районе","by":"Alexander Popovkin","url":"https://unsplash.com/photos/a-man-standing-in-front-of-a-waterfall-gGIxb8Sy9j4"}],
+  [54, {"alt":"По льду Байкала с высоты","by":"Irina Shishkina","url":"https://unsplash.com/photos/a-view-of-the-ice-from-an-airplane-window-lmTe-zTsRes"}],
+  [56, {"alt":"Чёрный лёд Байкала","by":"Sergey Pesterev","url":"https://unsplash.com/photos/body-of-water-near-mountain-view-r6FU8zqrgdM"}],
+  [58, {"alt":"Перевал Кату-Ярык","by":"Yana Konontsova","url":"https://unsplash.com/photos/a-winding-road-leads-through-a-scenic-mountain-valley-NMpOi-gVg8M"}],
+  [61, {"alt":"Подвесной мост на Алтае","by":"Kirill Korkin","url":"https://unsplash.com/photos/a-bridge-with-red-ropes-a3UZC0I-Dyk"}],
+  [67, {"alt":"Река в горах Алтая","by":"Evgeniy Bezkorovayniy","url":"https://unsplash.com/photos/a-wide-river-flows-through-a-forested-valley-with-mountains-pMD1pAuQXYw"}],
+  [71, {"alt":"Каракольские озёра","by":"Nick Night","url":"https://unsplash.com/photos/a-lake-surrounded-by-a-forest-with-a-mountain-in-the-background-GCY3VJ_5AhA"}],
+  [79, {"alt":"Вулканический ландшафт Камчатки","by":"Daniil Silantev","url":"https://unsplash.com/photos/cone-shaped-mountain-and-ice-field-at-daytime-fD7cXIFurSQ"}]
+])
