@@ -21,7 +21,7 @@
     }
     h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; margin-bottom: 10px; }
     .lead { color: #a1a1aa; font-size: 16px; max-width: 640px; margin-bottom: 32px; line-height: 1.5; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 22px; }
     a.card {
       display: flex; flex-direction: column; text-decoration: none; color: inherit;
       background: #131317; border: 1px solid rgba(255,255,255,0.11);
@@ -46,7 +46,7 @@
   <main class="wrap">
     <div class="eyebrow">Портфолио · Михаил Доманин</div>
     <h1>Интерактивные демо-проекты</h1>
-    <p class="lead">Полноценные кликабельные веб-приложения без заглушек — можно покрутить 3D-модель, сравнить До/После, посчитать смету до 500 м², поперетаскивать сделки в канбане и написать в симулятор Telegram-бота.</p>
+    <p class="lead">Осмотрите квартиру в 3D, проведите сделку по этапам в CRM или спланируйте путешествие по России.</p>
     <div class="grid">
       <a class="card" href="./remont/">
         <img class="thumb" src="./remont/img/hero_interior.jpg" alt="МастерДом — ремонт квартир под ключ">
@@ -76,6 +76,16 @@
             <span class="pill">Light / Dark</span>
           </div>
           <div class="cta">Открыть проект -></div>
+        </div>
+      </a>
+      <a class="card" href="./trail/">
+        <img class="thumb" src="./trail/0.jpg" alt="Путешественник у вулкана на Камчатке">
+        <div class="body">
+          <div class="tag">Туризм · Планировщик</div>
+          <h2>Даль · Путешествия по России</h2>
+          <p class="desc">Три маршрута от Алтая до Камчатки. Сравните программы по дням, выберите даты и рассчитайте стоимость поездки для своей группы.</p>
+          <div class="pills"><span class="pill">Свайпы</span><span class="pill">Калькулятор</span><span class="pill">Сохранение плана</span></div>
+          <div class="cta">Открыть проект ↗</div>
         </div>
       </a>
     </div>

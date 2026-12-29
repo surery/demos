@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДАЛЬ — авторские путешествия по России</title>
+<meta name="description" content="Камчатка, Алтай и Байкал в маленьких группах. Сравните маршруты, выберите даты и рассчитайте стоимость путешествия.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script></head>
+<body>
+<header id="top">
+<img class="scene active" src="0.jpg" alt="" fetchpriority="high">
+<img class="scene" src="1.jpg" alt=""><img class="scene" src="2.jpg" alt="">
+<nav><a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a>
+<div class="links"><a href="#routes">Маршруты</a><a href="#about">О клубе</a><a href="#faq">Вопросы</a></div>
+<button class="outline" id="saved">Моя поездка <svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+<button id="menu" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button></nav>
+<div class="intro" aria-live="polite">
+<small>Авторские путешествия по России</small>
+<h1>Камчатка</h1><p id="subtitle"></p>
+<div id="facts"></div>
+<button class="cta" id="discover">Смотреть тур <span>↗</span></button>
+</div>
+<div class="controls">
+<button class="round" id="prev" aria-label="Предыдущий тур">←</button>
+<button class="round" id="next" aria-label="Следующий тур">→</button>
+<b id="number">01</b><div class="track"><div></div></div>03
+<button id="preview"></button>
+</div>
+</header>
+<main>
+<section id="routes"><small>Сезон 2027</small><h2>Куда отправимся?</h2>
+<div id="cards"></div></section>
+<section id="about"><div><small>О клубе «Даль»</small><h2>Маленькие группы.<br>Большие планы.</h2></div>
+<div><p>Мы собираем до десяти человек и едем туда, где утро начинается с вида на вулкан, шума Катуни или треска байкальского льда.</p><p>Днём идём налегке с местным гидом. Багаж едет отдельно, а вечером нас ждут тёплый дом и ужин за общим столом.</p></div></section>
+<section id="faq"><small>До старта</small><h2>Частые вопросы</h2>
+<details><summary>Что входит в стоимость?</summary>Проживание по двое, завтраки и ужины, все переезды от точки сбора, работа гида и экскурсии по программе. Билеты до места встречи, обеды и страховка оплачиваются отдельно.</details>
+<details><summary>Можно приехать одному?</summary>Да. Подберём соседа или соседку для двухместного номера. Вечером в день приезда вся группа знакомится за ужином.</details>
+<details><summary>Как выбрать маршрут по силам?</summary>Байкал подойдёт для коротких прогулок с переездами. На Алтае закладываем до четырёх часов пешком в день. На Камчатке есть длинные подъёмы по вулканическому шлаку.</details>
+<details><summary>Как сохранить расчёт?</summary>Выберите тур, даты и число участников. Сохранённый план останется в разделе «Моя поездка» в этом браузере. Это демо, места не бронируются.</details>
+</section></main>
+<footer><a class="brand" href="#top"><img src="logo.svg" alt="">ДАЛЬ</a><a href="../">Демо-проект · В портфолио ↗</a></footer>
+<dialog aria-labelledby="tour"><button class="round" id="close" aria-label="Закрыть">×</button><div id="panel"></div></dialog>
+</body></html>

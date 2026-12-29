@@ -1,0 +1,118 @@
+@font-face{font-family:M;src:url(../remont/fonts/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-052F;font-weight:200 800;font-display:swap}
+@font-face{font-family:M;src:url(../remont/fonts/manrope-latin-wght-normal.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0000-03FF,U+2000-206F}
+*{box-sizing:border-box}
+:root{--accent:#ff6225;--pad:max(6vw,(100vw - 1480px)/2);scroll-behavior:smooth}
+body{margin:0;background:#f6f5ef;color:#17221e;font:600 16px/1.55 M,Arial,sans-serif}
+a,button{color:inherit;text-decoration:none}
+button,select{font:inherit;cursor:pointer}
+button{border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:14px;transition:.24s}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header{height:100svh;min-height:680px;background:#17221e;color:white;position:relative;isolation:isolate;display:flex;flex-direction:column;padding:0 var(--pad)}
+.scene,header:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 32%;z-index:-2;opacity:0;transition:opacity .65s}
+.active{opacity:1}
+header:after{content:"";z-index:-1;opacity:1;background:linear-gradient(90deg,#05111799,transparent 76%),linear-gradient(#050f1b66,transparent 28%,transparent 60%,#050e12bd)}
+nav,footer,.controls,.brand,.links,#facts,#facts div,#about,.row{display:flex;align-items:center}
+nav,footer{justify-content:space-between;font-size:15px}
+nav{height:96px;border-bottom:1px solid #ffffff40;position:relative;z-index:2}
+.brand{font-size:27px;font-weight:800;letter-spacing:-1.3px;gap:8px}
+.brand img{width:43px}
+.links{gap:3vw}
+.links a:hover,footer a:hover,#preview:hover{color:#ff9158}
+.outline,.round{border:1px solid #fffa;border-radius:60px}
+.outline{padding:12px 21px;font-weight:700}
+.round{width:52px;height:52px;font:26px Arial}
+.outline:hover,.round:hover{background:white;color:#16201a}
+#menu{display:none}
+.intro{margin:auto 0;padding:40px 0}
+small{font-size:12px;text-transform:uppercase;letter-spacing:.16em;font-weight:800;display:flex;align-items:center;gap:13px}
+small:before{content:"";width:36px;height:3px;background:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(92px,10.6vw,182px);line-height:1.1;letter-spacing:-.071em;margin:12px 0 17px -.055em}
+#subtitle{font-size:clamp(18px,1.52vw,25px);max-width:24em;font-weight:500;line-height:1.45;text-wrap:balance}
+#facts{gap:26px;margin:32px 0 38px;font-size:15px}
+#facts div{gap:9px}
+.cta{border-radius:50px;background:var(--accent);color:white;padding:18px 28px;gap:32px;font-weight:800}
+.cta span{font:24px/1 Arial}
+.cta:hover{background:#e1490d;transform:translateY(-2px)}
+.controls{padding:0 0 5vh;gap:12px;font-size:14px;color:#fffb}
+.controls button,.controls b{color:white}
+.controls b{margin-left:22px}
+.track{width:clamp(70px,12vw,220px);height:2px;background:#fff5}
+.track div{height:100%;background:var(--accent);transition:width .5s}
+#preview{margin-left:auto;text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;gap:20px}
+#preview strong{display:block;font-size:22px;text-transform:none;letter-spacing:-.04em}
+#preview img{width:128px;height:82px;object-fit:cover;border-radius:13px}
+section,footer{padding:7vw var(--pad)}
+h2{font-size:clamp(36px,4.4vw,82px);letter-spacing:-.06em;line-height:1.1;margin:20px 0 42px}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.card{display:block;text-align:left}
+.card div{border-radius:20px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1.2;object-fit:cover;display:block;transition:.5s}
+.card:hover img{transform:scale(1.055)}
+h3{font-size:clamp(26px,2.4vw,46px);margin:14px 0 5px;letter-spacing:-.05em}
+.card span{float:right;color:#e45219}
+#about,footer{background:#142824;color:#fff}
+#about{justify-content:space-between;gap:5vw}
+#about div{flex:1}
+#about h2{margin-bottom:0}
+#about p{font-size:clamp(17px,1.4vw,23px);font-weight:500}
+p+p{margin-top:16px}
+details{border-top:1px solid #17221e35;padding:22px 0;color:#52605b}
+summary{cursor:pointer;list-style:none;font-size:clamp(18px,1.6vw,28px);color:#17221e;font-weight:800}
+summary:after{content:"+";float:right;color:#de4911}
+details[open] summary{margin-bottom:14px}
+details[open] summary:after{content:"−"}
+footer{padding-block:38px}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:none;padding:0;border-radius:24px;width:min(560px,96%);color:inherit;max-height:92svh}
+dialog::backdrop{background:#071613af;backdrop-filter:blur(6px)}
+#close{position:absolute;top:14px;right:14px;background:white;width:40px;height:40px}
+#panel img{width:100%;height:20vh;object-fit:cover}
+.sheet{padding:26px}
+.sheet h2{font-size:38px;margin:0 0 10px}
+.sheet p,.sheet details{font-size:14px;margin:12px 0}
+.sheet details{padding:12px 0;border-bottom:1px solid #ddd}
+.sheet summary{font-size:17px}
+.row{justify-content:space-between;margin:16px 0;gap:10px}
+select,.row button{border:1px solid #ccc;padding:9px;border-radius:12px;background:white;color:inherit}
+.row button{width:40px}
+.row button:disabled{opacity:.35}
+.sheet .cta{width:100%}
+output{font-size:23px;font-weight:800}
+@media(max-width:850px){
+.links{display:none}
+#menu{display:flex;margin-left:20px}
+.outline{margin-left:auto}
+.links.open{display:grid;position:absolute;top:100%;width:100%;background:#162724;padding:24px;border-radius:14px;gap:20px}
+#cards{grid-template-columns:1fr;gap:34px}
+.card img{aspect-ratio:1.7}
+#about{display:block}
+#about div+div{margin-top:25px}
+section{padding-block:60px}
+#preview img{width:90px;height:64px}
+}
+@media(max-width:650px){
+nav{height:76px}
+.brand{font-size:20px;gap:5px}
+.brand img{width:32px}
+.outline{padding:9px 13px;font-size:12px;gap:6px}
+#menu{margin-left:12px}
+header{min-height:650px}
+.scene{object-position:72% center}
+header:after{background:linear-gradient(#08172066,transparent 23%,#05131922 34%,#06151bc9 75%,#06151bd9)}
+.intro{margin:auto 0 0;padding:36px 0 8vh}
+small{font-size:10px;letter-spacing:.11em}
+h1{font-size:18.3vw}
+#subtitle{font-size:16px;max-width:76%}
+#facts{font-size:12px;gap:14px;margin:22px 0 26px;flex-wrap:wrap}
+#facts div{gap:5px}
+svg{width:17px}
+#preview{display:none}
+.controls b{margin-left:auto}
+.track{width:24vw}
+.round{width:44px;height:44px}
+.cta{font-size:15px;padding:15px 23px}
+footer{font-size:12px}
+.sheet{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
