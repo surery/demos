@@ -1,3 +1,5 @@
+import { initApartment3D } from './model3d.js';
+
 (() => {
   // 1. Scroll progress bar & Reveal Observer
   const progressBar = document.getElementById('scroll-progress');
@@ -87,79 +89,56 @@
     },
   };
 
-  const scene3d = document.getElementById('scene-3d');
   const viewport3d = document.getElementById('viewport-3d');
   const autoBtn = document.getElementById('model-auto-btn');
+  const topBtn = document.getElementById('model-top-btn');
   const resetBtn = document.getElementById('model-reset-btn');
 
-  let rotX = 56;
-  let rotZ = -36;
-  let isDragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  let autoOrbit = true;
-
-  function applyTransform() {
-    const scale = window.innerWidth <= 680 ? 0.72 : 1;
-    scene3d.style.transform = `scale(${scale}) rotateX(${rotX}deg) rotateZ(${rotZ}deg)`;
+  let viewer3d = null;
+  try {
+    viewer3d = initApartment3D({
+      container: viewport3d,
+      onRoomSelect: (roomKey) => {
+        selectRoom(roomKey, false);
+        autoBtn.setAttribute('aria-pressed', 'false');
+      },
+    });
+  } catch (err) {
+    console.error('3D init error:', err);
   }
-
-  function animateOrbit() {
-    if (autoOrbit && !isDragging) {
-      rotZ += 0.14;
-      applyTransform();
-    }
-    requestAnimationFrame(animateOrbit);
-  }
-  requestAnimationFrame(animateOrbit);
-
-  viewport3d.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.room-3d')) return;
-    isDragging = true;
-    autoOrbit = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    lastX = e.clientX;
-    lastY = e.clientY;
-    viewport3d.setPointerCapture(e.pointerId);
-  });
-
-  viewport3d.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    rotZ += dx * 0.45;
-    rotX = Math.max(28, Math.min(76, rotX - dy * 0.35));
-    applyTransform();
-  });
-
-  viewport3d.addEventListener('pointerup', () => { isDragging = false; });
-  viewport3d.addEventListener('pointercancel', () => { isDragging = false; });
 
   autoBtn.addEventListener('click', () => {
-    autoOrbit = !autoOrbit;
-    autoBtn.setAttribute('aria-pressed', String(autoOrbit));
+    if (!viewer3d) return;
+    const next = !viewer3d.isAutoRotate();
+    viewer3d.setAutoRotate(next);
+    autoBtn.setAttribute('aria-pressed', String(next));
   });
 
+  if (topBtn) {
+    topBtn.addEventListener('click', () => {
+      if (!viewer3d) return;
+      viewer3d.topViewCamera();
+      autoBtn.setAttribute('aria-pressed', 'false');
+    });
+  }
+
   resetBtn.addEventListener('click', () => {
-    rotX = 56;
-    rotZ = -36;
-    applyTransform();
+    if (!viewer3d) return;
+    viewer3d.resetCamera();
+    autoBtn.setAttribute('aria-pressed', 'true');
   });
 
   document.querySelectorAll('.layer-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.layer-tab').forEach((t) => t.classList.remove('is-active'));
       tab.classList.add('is-active');
-      scene3d.dataset.layer = tab.dataset.layer;
+      if (viewer3d) viewer3d.setLayer(tab.dataset.layer);
     });
   });
 
-  function selectRoom(roomKey) {
+  function selectRoom(roomKey, fly = true) {
     const info = ROOMS[roomKey];
     if (!info) return;
-    document.querySelectorAll('.room-3d').forEach((r) => r.classList.toggle('is-selected', r.dataset.room === roomKey));
     document.querySelectorAll('.room-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.room === roomKey));
     document.getElementById('room-kicker').textContent = info.kicker;
     document.getElementById('room-title').textContent = info.title;
@@ -173,12 +152,16 @@
       li.textContent = w;
       ul.append(li);
     });
+    if (viewer3d && fly) {
+      viewer3d.focusRoom(roomKey, true);
+      autoBtn.setAttribute('aria-pressed', 'false');
+    }
   }
 
-  document.querySelectorAll('.room-3d, .room-pill').forEach((el) => {
-    el.addEventListener('click', () => selectRoom(el.dataset.room));
+  document.querySelectorAll('.room-pill').forEach((el) => {
+    el.addEventListener('click', () => selectRoom(el.dataset.room, true));
   });
-  selectRoom('living');
+  selectRoom('living', false);
 
   // 3. Before / After Slider
   const baRange = document.getElementById('ba-range');

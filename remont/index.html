@@ -96,78 +96,13 @@
               </div>
               <div class="stage-controls">
                 <button type="button" class="icon-btn" id="model-auto-btn" aria-pressed="true" title="Автовращение">Авто</button>
+                <button type="button" class="icon-btn" id="model-top-btn" title="Вид сверху (План)">План сверху</button>
                 <button type="button" class="icon-btn" id="model-reset-btn" title="Сбросить ракурс">Сброс</button>
               </div>
             </div>
 
-            <div class="viewport-3d" id="viewport-3d" tabindex="0" aria-label="Интерактивная 3D-модель квартиры">
-              <div class="scene-3d" id="scene-3d" data-layer="finished">
-                <!-- Floor Slab -->
-                <div class="apt-base">
-                  <div class="base-side base-front"></div>
-                  <div class="base-side base-right"></div>
-
-                  <!-- Outer Walls -->
-                  <div class="wall wall-back">
-                    <div class="window-cutout win-1"></div>
-                    <div class="window-cutout win-2"></div>
-                  </div>
-                  <div class="wall wall-left"></div>
-                  <div class="wall wall-mid-v"></div>
-                  <div class="wall wall-mid-h"></div>
-
-                  <!-- Engineering Layer Overlay (pipes, warm floor, electric lines) -->
-                  <svg class="eng-svg" viewBox="0 0 420 300" aria-hidden="true">
-                    <!-- Warm floor red heating loops -->
-                    <path class="pipe-hot" d="M24 220 H190 V240 H36 V260 H190 V278 H24" />
-                    <path class="pipe-hot" d="M245 36 H392 V56 H258 V76 H392 V96 H245" />
-                    <!-- Cold water blue supply -->
-                    <path class="pipe-cold" d="M396 270 V180 H255 V255" />
-                    <path class="pipe-cold" d="M396 180 H210 V140" />
-                    <!-- Electrical orange conduits -->
-                    <path class="wire-elec" d="M20 20 H400 M20 20 V150 H210 V285 M210 20 V150 M310 20 V140" />
-                    <circle class="node-pulse" cx="210" cy="150" r="6" />
-                    <circle class="node-pulse" cx="390" cy="180" r="6" />
-                    <circle class="node-pulse" cx="110" cy="240" r="6" />
-                  </svg>
-
-                  <!-- ROOM 1: Living Room -->
-                  <button type="button" class="room-3d room-living is-selected" data-room="living">
-                    <span class="room-floor"></span>
-                    <span class="furn sofa-base"></span>
-                    <span class="furn sofa-back"></span>
-                    <span class="furn coffee-table"></span>
-                    <span class="furn tv-unit"></span>
-                    <span class="room-tag">Гостиная · 26 м²</span>
-                  </button>
-
-                  <!-- ROOM 2: Kitchen -->
-                  <button type="button" class="room-3d room-kitchen" data-room="kitchen">
-                    <span class="room-floor"></span>
-                    <span class="furn kitchen-counter"></span>
-                    <span class="furn kitchen-island"></span>
-                    <span class="room-tag">Кухня · 18 м²</span>
-                  </button>
-
-                  <!-- ROOM 3: Bedroom -->
-                  <button type="button" class="room-3d room-bedroom" data-room="bedroom">
-                    <span class="room-floor"></span>
-                    <span class="furn bed-frame"></span>
-                    <span class="furn bed-pillow"></span>
-                    <span class="furn wardrobe"></span>
-                    <span class="room-tag">Спальня · 16 м²</span>
-                  </button>
-
-                  <!-- ROOM 4: Bathroom -->
-                  <button type="button" class="room-3d room-bath" data-room="bath">
-                    <span class="room-floor"></span>
-                    <span class="furn shower-glass"></span>
-                    <span class="furn vanity-box"></span>
-                    <span class="room-tag">Санузел · 8 м²</span>
-                  </button>
-                </div>
-              </div>
-              <div class="drag-hint">Потяните для вращения 360° · Кликните на комнату</div>
+            <div class="viewport-3d" id="viewport-3d" tabindex="0" aria-label="Интерактивная WebGL 3D-модель квартиры">
+              <div class="drag-hint">ЛКМ: вращать 360° · Колесо: зум · Клик по комнате: приблизить</div>
             </div>
           </div>
 
@@ -606,6 +541,6 @@
     </div>
   </dialog>
 
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
