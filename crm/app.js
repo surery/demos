@@ -235,7 +235,7 @@
 
         const openHint = document.createElement('span');
         openHint.className = 'lead-open-hint';
-        openHint.textContent = 'Открыть ->';
+        openHint.textContent = 'Детали';
 
         actions.append(sel, openHint);
         card.append(top, titleEl, clientEl, actions);
