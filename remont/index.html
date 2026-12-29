@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>МастерДом — Ремонт квартир под ключ в Санкт-Петербурге</title>
-  <meta name="description" content="Капитальный и дизайнерский ремонт квартир под ключ в Санкт-Петербурге с фиксированной сметой, договором и гарантией 3 года. Онлайн-калькулятор стоимости.">
+  <title>МастерДом — Архитектурный ремонт квартир и домов под ключ в СПб</title>
+  <meta name="description" content="Капитальный и дизайнерский ремонт квартир, пентхаусов и загородных домов до 500 м² в Санкт-Петербурге. Интерактивная 3D-модель, сравнение До/После и точный калькулятор сметы.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="logo" aria-label="МастерДом">
@@ -18,9 +20,10 @@
         <span class="logo-text">МастерДом</span>
       </a>
       <nav class="main-nav" aria-label="Основная навигация">
+        <a href="#model3d">3D-модель</a>
+        <a href="#before-after">До и После</a>
         <a href="#calculator">Калькулятор</a>
-        <a href="#projects">Проекты</a>
-        <a href="#process">Этапы</a>
+        <a href="#projects">Объекты</a>
         <a href="#faq">Вопросы</a>
       </nav>
       <div class="header-actions">
@@ -34,173 +37,400 @@
     <!-- HERO -->
     <section class="hero">
       <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">Санкт-Петербург и ЛО · Договор и гарантия 3 года</div>
-          <h1>Ремонт квартир под ключ с фиксированной сметой</h1>
-          <p class="hero-lead">Берём на себя замер, закупку черновых материалов, инженерные работы и чистовую отделку. Вы платите поэтапно после приёмки каждого вида работ.</p>
+        <div class="hero-copy reveal is-visible">
+          <div class="eyebrow">Санкт-Петербург и ЛО · Договор, смета и гарантия 3 года</div>
+          <h1>Архитектурный ремонт квартир и домов <em>под ключ</em></h1>
+          <p class="hero-lead">Проектируем инженерию, комплектуем черновые материалы и сдаём объекты от 20 до 500 м² точно в срок. Поэтапная оплата по факту приёмки без скрытых доплат.</p>
           <div class="hero-cta">
-            <a href="#calculator" class="btn btn-accent">Рассчитать стоимость</a>
-            <button type="button" class="btn btn-outline" data-open-modal="callback">Вызвать сметчика</button>
+            <a href="#calculator" class="btn btn-accent">Рассчитать смету</a>
+            <a href="#model3d" class="btn btn-outline">Открыть 3D-модель</a>
           </div>
           <div class="hero-metrics" aria-label="Ключевые показатели">
             <div class="metric">
-              <div class="metric-val">140+</div>
+              <div class="metric-val" data-count="148" data-suffix="+">148+</div>
               <div class="metric-lbl">сданных объектов</div>
             </div>
             <div class="metric">
-              <div class="metric-val">0 ₽</div>
-              <div class="metric-lbl">выезд и смета</div>
+              <div class="metric-val" data-count="14200" data-suffix=" м²">14 200 м²</div>
+              <div class="metric-lbl">реализовано</div>
             </div>
             <div class="metric">
-              <div class="metric-val">36 мес</div>
-              <div class="metric-lbl">гарантия по договору</div>
+              <div class="metric-val" data-count="36" data-suffix=" мес">36 мес</div>
+              <div class="metric-lbl">гарантия в договоре</div>
             </div>
           </div>
         </div>
-        <div class="hero-media">
-          <figure class="hero-photo-frame">
+        <div class="hero-media reveal is-visible">
+          <figure class="hero-photo-frame" id="hero-parallax">
             <img src="img/hero_interior.jpg" alt="Светлая гостиная после капитального ремонта под ключ" width="1280" height="800" fetchpriority="high">
             <figcaption class="hero-caption">
-              <span class="caption-title">ЖК «Петровский квартал», 68 м²</span>
-              <span class="caption-meta">Капитальный ремонт · 58 дней · 1 050 000 ₽</span>
+              <div>
+                <span class="caption-title">ЖК «Петровский квартал» · 68 м²</span>
+                <span class="caption-meta">Капитальный ремонт · 58 дней · 1 050 000 ₽</span>
+              </div>
+              <button type="button" class="caption-btn" data-open-case="petrovsky">Смета объекта</button>
             </figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE QUIZ CALCULATOR -->
-    <section id="calculator" class="section section-alt">
+    <!-- INTERACTIVE 3D APARTMENT MODEL -->
+    <section id="model3d" class="section section-dark">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Онлайн-расчёт за 1 минуту</div>
-            <h2>Калькулятор стоимости ремонта</h2>
+            <div class="eyebrow eyebrow-light">Интерактивная 3D-визуализация</div>
+            <h2>Покрутите 3D-модель квартиры и изучите слои ремонта</h2>
           </div>
-          <p class="section-note">Укажите параметры квартиры — система сразу посчитает ориентировочную смету работ и срок сдачи.</p>
+          <p class="section-note section-note-light">Зажмите и вращайте макет мышкой или пальцем. Переключайте слои «Чистовая», «Инженерия» и «Черновая» и нажимайте на комнаты для деталей.</p>
         </div>
 
-        <div class="calc-shell">
+        <div class="model-layout reveal">
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="layer-tabs" role="tablist" aria-label="Слои 3D-модели">
+                <button type="button" class="layer-tab is-active" data-layer="finished">Чистовая отделка</button>
+                <button type="button" class="layer-tab" data-layer="engineering">Инженерия и сети</button>
+                <button type="button" class="layer-tab" data-layer="raw">Черновая (До)</button>
+              </div>
+              <div class="stage-controls">
+                <button type="button" class="icon-btn" id="model-auto-btn" aria-pressed="true" title="Автовращение">Авто</button>
+                <button type="button" class="icon-btn" id="model-reset-btn" title="Сбросить ракурс">Сброс</button>
+              </div>
+            </div>
+
+            <div class="viewport-3d" id="viewport-3d" tabindex="0" aria-label="Интерактивная 3D-модель квартиры">
+              <div class="scene-3d" id="scene-3d" data-layer="finished">
+                <!-- Floor Slab -->
+                <div class="apt-base">
+                  <div class="base-side base-front"></div>
+                  <div class="base-side base-right"></div>
+
+                  <!-- Outer Walls -->
+                  <div class="wall wall-back">
+                    <div class="window-cutout win-1"></div>
+                    <div class="window-cutout win-2"></div>
+                  </div>
+                  <div class="wall wall-left"></div>
+                  <div class="wall wall-mid-v"></div>
+                  <div class="wall wall-mid-h"></div>
+
+                  <!-- Engineering Layer Overlay (pipes, warm floor, electric lines) -->
+                  <svg class="eng-svg" viewBox="0 0 420 300" aria-hidden="true">
+                    <!-- Warm floor red heating loops -->
+                    <path class="pipe-hot" d="M24 220 H190 V240 H36 V260 H190 V278 H24" />
+                    <path class="pipe-hot" d="M245 36 H392 V56 H258 V76 H392 V96 H245" />
+                    <!-- Cold water blue supply -->
+                    <path class="pipe-cold" d="M396 270 V180 H255 V255" />
+                    <path class="pipe-cold" d="M396 180 H210 V140" />
+                    <!-- Electrical orange conduits -->
+                    <path class="wire-elec" d="M20 20 H400 M20 20 V150 H210 V285 M210 20 V150 M310 20 V140" />
+                    <circle class="node-pulse" cx="210" cy="150" r="6" />
+                    <circle class="node-pulse" cx="390" cy="180" r="6" />
+                    <circle class="node-pulse" cx="110" cy="240" r="6" />
+                  </svg>
+
+                  <!-- ROOM 1: Living Room -->
+                  <button type="button" class="room-3d room-living is-selected" data-room="living">
+                    <span class="room-floor"></span>
+                    <span class="furn sofa-base"></span>
+                    <span class="furn sofa-back"></span>
+                    <span class="furn coffee-table"></span>
+                    <span class="furn tv-unit"></span>
+                    <span class="room-tag">Гостиная · 26 м²</span>
+                  </button>
+
+                  <!-- ROOM 2: Kitchen -->
+                  <button type="button" class="room-3d room-kitchen" data-room="kitchen">
+                    <span class="room-floor"></span>
+                    <span class="furn kitchen-counter"></span>
+                    <span class="furn kitchen-island"></span>
+                    <span class="room-tag">Кухня · 18 м²</span>
+                  </button>
+
+                  <!-- ROOM 3: Bedroom -->
+                  <button type="button" class="room-3d room-bedroom" data-room="bedroom">
+                    <span class="room-floor"></span>
+                    <span class="furn bed-frame"></span>
+                    <span class="furn bed-pillow"></span>
+                    <span class="furn wardrobe"></span>
+                    <span class="room-tag">Спальня · 16 м²</span>
+                  </button>
+
+                  <!-- ROOM 4: Bathroom -->
+                  <button type="button" class="room-3d room-bath" data-room="bath">
+                    <span class="room-floor"></span>
+                    <span class="furn shower-glass"></span>
+                    <span class="furn vanity-box"></span>
+                    <span class="room-tag">Санузел · 8 м²</span>
+                  </button>
+                </div>
+              </div>
+              <div class="drag-hint">Потяните для вращения 360° · Кликните на комнату</div>
+            </div>
+          </div>
+
+          <!-- Room Inspector Sidebar -->
+          <aside class="inspector-card" aria-live="polite">
+            <div class="inspector-kicker" id="room-kicker">Выбрана зона · 26 м²</div>
+            <h3 id="room-title">Гостиная-студия</h3>
+            <p class="inspector-desc" id="room-desc">Выравнивание стен по маякам под покраску Dulux, инженерная доска «английская ёлка», теневой профиль EuroKraab и встроенные трековые светильники.</p>
+
+            <div class="inspector-stats">
+              <div>
+                <span class="ins-lbl">Ориентир сметы</span>
+                <strong id="room-cost">410 000 ₽</strong>
+              </div>
+              <div>
+                <span class="ins-lbl">Срок работ</span>
+                <strong id="room-days">18 дней</strong>
+              </div>
+            </div>
+
+            <div class="inspector-list-title">Ключевые работы в зоне</div>
+            <ul class="inspector-list" id="room-works"></ul>
+
+            <div class="room-switcher" aria-label="Быстрый выбор комнаты">
+              <button type="button" class="room-pill is-active" data-room="living">Гостиная</button>
+              <button type="button" class="room-pill" data-room="kitchen">Кухня</button>
+              <button type="button" class="room-pill" data-room="bedroom">Спальня</button>
+              <button type="button" class="room-pill" data-room="bath">Санузел</button>
+            </div>
+
+            <a href="#calculator" class="btn btn-accent btn-full">Рассчитать свою квартиру</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE / AFTER INTERACTIVE COMPARISON SLIDER -->
+    <section id="before-after" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Реальное преображение</div>
+            <h2>До и после капитального ремонта</h2>
+          </div>
+          <p class="section-note">Потяните ползунок влево или вправо, чтобы сравнить исходную бетонную коробку от застройщика и готовый интерьер после сдачи.</p>
+        </div>
+
+        <div class="ba-shell reveal">
+          <div class="ba-viewer" id="ba-viewer">
+            <img src="img/hero_interior.jpg" alt="После ремонта под ключ" class="ba-img ba-after" draggable="false">
+            <div class="ba-before-wrap" id="ba-before-wrap">
+              <img src="img/before_concrete.jpg" alt="До ремонта — бетонная коробка" class="ba-img ba-before" draggable="false">
+            </div>
+            <span class="ba-badge ba-badge-left">До · Черновая</span>
+            <span class="ba-badge ba-badge-right">После · Под ключ</span>
+            <div class="ba-divider" id="ba-divider" aria-hidden="true">
+              <span class="ba-handle">&#8596;</span>
+            </div>
+            <input type="range" id="ba-range" class="ba-range" min="5" max="95" value="48" aria-label="Сравнение До и После ремонта">
+          </div>
+
+          <div class="ba-specs">
+            <div class="ba-spec-item">
+              <span class="ba-spec-lbl">Исходное состояние</span>
+              <strong>Бетонная коробка без перегородок и стяжки</strong>
+            </div>
+            <div class="ba-spec-item">
+              <span class="ba-spec-lbl">Сделано за 58 дней</span>
+              <strong>Шумоизоляция, электрика 62 точки, инженерная доска, покраска</strong>
+            </div>
+            <div class="ba-spec-item">
+              <span class="ba-spec-lbl">Итого по акту</span>
+              <strong>1 050 000 ₽ (отклонение от сметы 0 ₽)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRO CALCULATOR UP TO 500 m2 -->
+    <section id="calculator" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Точный расчёт от 20 до 500 м²</div>
+            <h2>Калькулятор сметы и графика оплаты</h2>
+          </div>
+          <p class="section-note">Подходит для студий, многокомнатных квартир, пентхаусов, загородных домов и коммерческих помещений.</p>
+        </div>
+
+        <div class="calc-shell reveal">
           <div class="calc-form">
-            <!-- Step 1 -->
+            <!-- Step 1: Property -->
             <div class="calc-block">
               <div class="calc-label">
-                <span>1. Тип недвижимости</span>
+                <span>1. Тип объекта</span>
                 <span class="calc-hint" id="selected-property-label">Новостройка</span>
               </div>
-              <div class="choice-grid" role="radiogroup" aria-label="Тип недвижимости">
-                <button type="button" class="choice-btn is-active" data-group="property" data-value="newbuild" data-mult="1.0" data-label="Новостройка">
+              <div class="choice-grid" role="radiogroup" aria-label="Тип объекта">
+                <button type="button" class="choice-btn is-active" data-group="property" data-mult="1.0" data-label="Новостройка">
                   <strong>Новостройка</strong>
                   <span>Без демонтажа</span>
                 </button>
-                <button type="button" class="choice-btn" data-group="property" data-value="secondary" data-mult="1.15" data-label="Вторичка">
+                <button type="button" class="choice-btn" data-group="property" data-mult="1.15" data-label="Вторичка">
                   <strong>Вторичка</strong>
                   <span>С демонтажом</span>
                 </button>
-                <button type="button" class="choice-btn" data-group="property" data-value="studio" data-mult="1.05" data-label="Студия">
-                  <strong>Студия</strong>
-                  <span>Открытый план</span>
+                <button type="button" class="choice-btn" data-group="property" data-mult="1.18" data-label="Загородный дом">
+                  <strong>Дом / коттедж</strong>
+                  <span>Инженерия + отделка</span>
                 </button>
-                <button type="button" class="choice-btn" data-group="property" data-value="house" data-mult="1.2" data-label="Загородный дом">
-                  <strong>Таунхаус / дом</strong>
-                  <span>Полный цикл</span>
+                <button type="button" class="choice-btn" data-group="property" data-mult="1.1" data-label="Коммерция">
+                  <strong>Офис / коммерция</strong>
+                  <span>По техзаданию</span>
                 </button>
               </div>
             </div>
 
-            <!-- Step 2 -->
+            <!-- Step 2: Area 20 - 500 m2 -->
             <div class="calc-block">
               <div class="calc-label">
-                <label for="area-range">2. Площадь помещения</label>
-                <span class="area-readout"><strong id="area-value">54</strong> м²</span>
+                <label for="area-range">2. Площадь помещения (20 – 500 м²)</label>
+                <div class="area-input-group">
+                  <input type="number" id="area-number" class="area-num-input" min="20" max="500" step="1" value="68" aria-label="Точная площадь в квадратных метрах">
+                  <span class="area-unit">м²</span>
+                </div>
               </div>
-              <input type="range" id="area-range" class="range-input" min="22" max="160" step="1" value="54">
+              <input type="range" id="area-range" class="range-input" min="20" max="500" step="1" value="68">
               <div class="area-presets">
-                <button type="button" class="preset-btn" data-area="32">32 м²</button>
-                <button type="button" class="preset-btn is-active" data-area="54">54 м²</button>
-                <button type="button" class="preset-btn" data-area="78">78 м²</button>
-                <button type="button" class="preset-btn" data-area="110">110 м²</button>
+                <button type="button" class="preset-btn" data-area="40">40 м²</button>
+                <button type="button" class="preset-btn is-active" data-area="68">68 м²</button>
+                <button type="button" class="preset-btn" data-area="120">120 м²</button>
+                <button type="button" class="preset-btn" data-area="220">220 м²</button>
+                <button type="button" class="preset-btn" data-area="350">350 м²</button>
+                <button type="button" class="preset-btn" data-area="500">500 м²</button>
               </div>
             </div>
 
-            <!-- Step 3 -->
+            <!-- Step 3: Baths & Ceilings -->
+            <div class="calc-row-2">
+              <div class="calc-block">
+                <div class="calc-label"><span>3. Санузлы</span></div>
+                <div class="mini-pills" role="radiogroup" aria-label="Количество санузлов">
+                  <button type="button" class="mini-pill is-active" data-group="baths" data-extra="0" data-label="1 санузел">1</button>
+                  <button type="button" class="mini-pill" data-group="baths" data-extra="95000" data-label="2 санузла">2</button>
+                  <button type="button" class="mini-pill" data-group="baths" data-extra="190000" data-label="3+ санузла">3+</button>
+                </div>
+              </div>
+              <div class="calc-block">
+                <div class="calc-label"><span>4. Высота потолков</span></div>
+                <div class="mini-pills" role="radiogroup" aria-label="Высота потолков">
+                  <button type="button" class="mini-pill is-active" data-group="ceiling" data-mult="1.0" data-label="до 2,8 м">до 2,8 м</button>
+                  <button type="button" class="mini-pill" data-group="ceiling" data-mult="1.07" data-label="3,0 – 3,3 м">3,0 – 3,3 м</button>
+                  <button type="button" class="mini-pill" data-group="ceiling" data-mult="1.15" data-label="3,5 м+">3,5 м+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 5: Repair Tier -->
             <div class="calc-block">
               <div class="calc-label">
-                <span>3. Уровень ремонта</span>
+                <span>5. Класс ремонта</span>
                 <span class="calc-hint" id="selected-tier-label">Капитальный</span>
               </div>
-              <div class="tier-grid" role="radiogroup" aria-label="Уровень ремонта">
-                <button type="button" class="tier-btn" data-group="tier" data-rate="9500" data-days-per-m2="0.6" data-label="Косметический">
+              <div class="tier-grid" role="radiogroup" aria-label="Класс ремонта">
+                <button type="button" class="tier-btn" data-group="tier" data-rate="9500" data-days-per-m2="0.55" data-label="Косметический">
                   <span class="tier-name">Косметический</span>
                   <span class="tier-price">от 9 500 ₽/м²</span>
-                  <span class="tier-desc">Обновление отделки, покраска, ламинат, розетки</span>
+                  <span class="tier-desc">Обновление отделки, покраска, полы, розетки</span>
                 </button>
-                <button type="button" class="tier-btn is-active" data-group="tier" data-rate="15500" data-days-per-m2="0.95" data-label="Капитальный">
+                <button type="button" class="tier-btn is-active" data-group="tier" data-rate="15500" data-days-per-m2="0.85" data-label="Капитальный">
                   <span class="tier-name">Капитальный</span>
                   <span class="tier-price">от 15 500 ₽/м²</span>
-                  <span class="tier-desc">Стяжка, электрика, сантехника, выравнивание стен</span>
+                  <span class="tier-desc">Стяжка, электрика, сантехника, стены под маяки</span>
                 </button>
-                <button type="button" class="tier-btn" data-group="tier" data-rate="23000" data-days-per-m2="1.3" data-label="Дизайнерский">
+                <button type="button" class="tier-btn" data-group="tier" data-rate="23500" data-days-per-m2="1.15" data-label="Дизайнерский">
                   <span class="tier-name">Дизайнерский</span>
-                  <span class="tier-price">от 23 000 ₽/м²</span>
-                  <span class="tier-desc">По дизайн-проекту, теневой профиль, скрытые двери</span>
+                  <span class="tier-price">от 23 500 ₽/м²</span>
+                  <span class="tier-desc">По проекту, теневой профиль, скрытые двери</span>
+                </button>
+                <button type="button" class="tier-btn" data-group="tier" data-rate="34000" data-days-per-m2="1.35" data-label="Премиум">
+                  <span class="tier-name">Премиум</span>
+                  <span class="tier-price">от 34 000 ₽/м²</span>
+                  <span class="tier-desc">Натуральный камень, шпон, приточная вентиляция</span>
                 </button>
               </div>
             </div>
 
-            <!-- Step 4 -->
+            <!-- Step 6: Add-ons -->
             <div class="calc-block">
               <div class="calc-label">
-                <span>4. Дополнительные опции</span>
-                <span class="calc-hint">по желанию</span>
+                <span>6. Дополнительные опции</span>
+                <span class="calc-hint">включаются в смету сразу</span>
               </div>
               <div class="addons-grid">
                 <label class="addon-chip">
-                  <input type="checkbox" class="addon-check" value="design" data-per-m2="2200" data-flat="0" data-name="Дизайн-проект">
-                  <span>Дизайн-проект (+2 200 ₽/м²)</span>
+                  <input type="checkbox" class="addon-check" data-per-m2="2400" data-flat="0" data-name="3D дизайн-проект">
+                  <span>3D дизайн-проект (+2 400 ₽/м²)</span>
                 </label>
                 <label class="addon-chip">
-                  <input type="checkbox" class="addon-check" value="materials" data-per-m2="4800" data-flat="0" data-name="Черновые материалы">
-                  <span>Черновые материалы (+4 800 ₽/м²)</span>
+                  <input type="checkbox" class="addon-check" data-per-m2="4900" data-flat="0" data-name="Черновые материалы">
+                  <span>Черновые материалы (+4 900 ₽/м²)</span>
                 </label>
                 <label class="addon-chip">
-                  <input type="checkbox" class="addon-check" value="warmfloor" data-per-m2="0" data-flat="42000" data-name="Тёплый пол">
-                  <span>Тёплый пол (+42 000 ₽)</span>
+                  <input type="checkbox" class="addon-check" data-per-m2="1400" data-flat="0" data-name="Шумоизоляция">
+                  <span>Шумоизоляция (+1 400 ₽/м²)</span>
                 </label>
                 <label class="addon-chip">
-                  <input type="checkbox" class="addon-check" value="cleaning" data-per-m2="0" data-flat="14000" data-name="Финишный клининг">
-                  <span>Клининг и вывоз (+14 000 ₽)</span>
+                  <input type="checkbox" class="addon-check" data-per-m2="0" data-flat="45000" data-name="Тёплый пол">
+                  <span>Тёплый пол (+45 000 ₽)</span>
+                </label>
+                <label class="addon-chip">
+                  <input type="checkbox" class="addon-check" data-per-m2="0" data-flat="85000" data-name="Умный дом">
+                  <span>Умный дом / свет (+85 000 ₽)</span>
+                </label>
+                <label class="addon-chip">
+                  <input type="checkbox" class="addon-check" data-per-m2="0" data-flat="18000" data-name="Клининг">
+                  <span>Финишный клининг (+18 000 ₽)</span>
                 </label>
               </div>
             </div>
           </div>
 
+          <!-- Sticky Summary -->
           <aside class="calc-summary" aria-live="polite">
             <div class="summary-top">
               <div class="summary-kicker">Предварительная смета</div>
-              <div class="summary-total" id="calc-total">837 000 ₽</div>
-              <div class="summary-sub" id="calc-per-m2">15 500 ₽ за м² · Новостройка</div>
+              <div class="summary-total" id="calc-total">1 054 000 ₽</div>
+              <div class="summary-sub" id="calc-per-m2">15 500 ₽ за м² · Новостройка · 68 м²</div>
+            </div>
+
+            <div class="stage-breakdown">
+              <div class="breakdown-title">Поэтапная оплата без предоплаты</div>
+              <div class="breakdown-grid">
+                <div><span>1. Черновой (30%)</span><strong id="stage-1">316 000 ₽</strong></div>
+                <div><span>2. Инженерия (25%)</span><strong id="stage-2">264 000 ₽</strong></div>
+                <div><span>3. Предчистовой (25%)</span><strong id="stage-3">264 000 ₽</strong></div>
+                <div><span>4. Финиш (20%)</span><strong id="stage-4">210 000 ₽</strong></div>
+              </div>
             </div>
 
             <dl class="summary-rows">
               <div class="summary-row">
                 <dt>Ориентировочный срок</dt>
-                <dd id="calc-days">51 день</dd>
+                <dd id="calc-days">58 дней</dd>
               </div>
               <div class="summary-row">
-                <dt>Оплата работ</dt>
-                <dd>Поэтапно, 0% предоплаты</dd>
+                <dt>Параметры</dt>
+                <dd id="calc-params">1 санузел · до 2,8 м</dd>
               </div>
               <div class="summary-row">
-                <dt>Выбранные опции</dt>
+                <dt>Опции</dt>
                 <dd id="calc-addons-list">Базовый пакет</dd>
               </div>
             </dl>
 
             <form id="estimate-form" class="summary-form" novalidate>
-              <label class="field-label" for="client-phone">Телефон или Telegram для отправки подробной сметы</label>
+              <label class="field-label" for="client-phone">Телефон или Telegram для детальной PDF-сметы</label>
               <input type="text" id="client-phone" name="contact" class="text-input" placeholder="+7 (999) 123-45-67 или @username" required>
-              <button type="submit" class="btn btn-accent btn-full">Получить точную смету</button>
+              <div class="summary-btns">
+                <button type="submit" class="btn btn-accent btn-full">Получить смету</button>
+                <button type="button" class="btn btn-ghost-light btn-full" id="print-estimate-btn">Распечатать / PDF</button>
+              </div>
               <p class="form-feedback" id="estimate-feedback" role="status"></p>
             </form>
           </aside>
@@ -208,23 +438,24 @@
       </div>
     </section>
 
-    <!-- PROJECTS -->
+    <!-- PORTFOLIO WITH 4 CASES + MODAL DETAILS -->
     <section id="projects" class="section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Портфолио объектов</div>
-            <h2>Реализованные квартиры</h2>
+            <div class="eyebrow">Реализованные интерьеры</div>
+            <h2>Объекты с реальными сметами</h2>
           </div>
-          <div class="filter-bar" role="tablist" aria-label="Фильтр проектов">
+          <div class="filter-bar" role="tablist" aria-label="Фильтр объектов">
             <button type="button" class="filter-pill is-active" data-filter="all">Все объекты</button>
             <button type="button" class="filter-pill" data-filter="newbuild">Новостройки</button>
-            <button type="button" class="filter-pill" data-filter="kitchen">Кухни-гостиные</button>
+            <button type="button" class="filter-pill" data-filter="kitchen">Кухни</button>
+            <button type="button" class="filter-pill" data-filter="bedroom">Спальни</button>
             <button type="button" class="filter-pill" data-filter="bath">Санузлы</button>
           </div>
         </div>
 
-        <div class="projects-grid">
+        <div class="projects-grid reveal">
           <article class="project-card" data-category="newbuild">
             <div class="project-img-wrap">
               <img src="img/hero_interior.jpg" alt="Гостиная в ЖК Петровский квартал" loading="lazy" width="800" height="533">
@@ -232,40 +463,55 @@
             <div class="project-body">
               <div class="project-meta">Новостройка · 68 м² · 58 дней</div>
               <h3>ЖК «Петровский квартал»</h3>
-              <p>Капитальный ремонт под ключ: инженерия, выравнивание стен под покраску, укладка инженерной доски и встроенный свет.</p>
+              <p>Капитальный ремонт под ключ: инженерия, стены под покраску, инженерная доска и скрытый свет.</p>
               <div class="project-foot">
                 <span class="project-price">1 050 000 ₽</span>
-                <button type="button" class="text-link" data-open-modal="callback">Хочу так же</button>
+                <button type="button" class="text-link" data-open-case="petrovsky">Смета и фото</button>
               </div>
             </div>
           </article>
 
           <article class="project-card" data-category="kitchen">
             <div class="project-img-wrap">
-              <img src="img/kitchen_remodel.jpg" alt="Кухня-гостиная после ремонта" loading="lazy" width="800" height="600">
+              <img src="img/kitchen_remodel.jpg" alt="Кухня-гостиная в ЖК Сканди Клабб" loading="lazy" width="800" height="600">
             </div>
             <div class="project-body">
               <div class="project-meta">Кухня-гостиная · 46 м² · 42 дня</div>
               <h3>ЖК «Сканди Клабб»</h3>
-              <p>Перепланировка кухни-гостиной, перенос мокрой точки, монтаж скрытой вытяжки, фартук из крупноформатного керамогранита.</p>
+              <p>Перепланировка кухни-гостиной, перенос мокрой точки, скрытая вытяжка и крупноформатный камень.</p>
               <div class="project-foot">
                 <span class="project-price">780 000 ₽</span>
-                <button type="button" class="text-link" data-open-modal="callback">Хочу так же</button>
+                <button type="button" class="text-link" data-open-case="skandi">Смета и фото</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card" data-category="bedroom">
+            <div class="project-img-wrap">
+              <img src="img/bedroom_remodel.jpg" alt="Дизайнерская спальня на Петроградской" loading="lazy" width="800" height="600">
+            </div>
+            <div class="project-body">
+              <div class="project-meta">Дизайнерский · 112 м² · 94 дня</div>
+              <h3>Клубный дом на Петроградской</h3>
+              <p>Шпонированные рейки, скрытые карнизы с диммируемой подсветкой, тихая приточная вентиляция.</p>
+              <div class="project-foot">
+                <span class="project-price">2 640 000 ₽</span>
+                <button type="button" class="text-link" data-open-case="petrograd">Смета и фото</button>
               </div>
             </div>
           </article>
 
           <article class="project-card" data-category="bath">
             <div class="project-img-wrap">
-              <img src="img/bathroom_remodel.jpg" alt="Санузел в стиле спа после ремонта" loading="lazy" width="800" height="600">
+              <img src="img/bathroom_remodel.jpg" alt="Спа-санузел на Московском проспекте" loading="lazy" width="800" height="600">
             </div>
             <div class="project-body">
               <div class="project-meta">Санузел под ключ · 7,5 м² · 18 дней</div>
               <h3>Вторичка на Московском пр.</h3>
-              <p>Коллекторная разводка Rehau, душевая в строительном исполнении, керамогранит 120×60 с запилом под 45° и скрытая подсветка.</p>
+              <p>Коллекторный узел Rehau, душевая в строительном исполнении, керамогранит 120×60 с запилом 45°.</p>
               <div class="project-foot">
                 <span class="project-price">295 000 ₽</span>
-                <button type="button" class="text-link" data-open-modal="callback">Хочу так же</button>
+                <button type="button" class="text-link" data-open-case="moskovsky">Смета и фото</button>
               </div>
             </div>
           </article>
@@ -273,66 +519,31 @@
       </div>
     </section>
 
-    <!-- PROCESS -->
-    <section id="process" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Прозрачная работа</div>
-            <h2>Как проходит ремонт</h2>
-          </div>
-          <p class="section-note">Фиксируем цену и сроки в договоре до старта. Каждую неделю присылаем фото- и видеоотчёт в Telegram.</p>
-        </div>
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">01</span>
-            <h3>Бесплатный замер и смета</h3>
-            <p>Инженер приезжает с лазерным нивелиром, снимает размеры и в течение 24 часов присылает подробную смету по позициям.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">02</span>
-            <h3>Договор и график</h3>
-            <p>Фиксируем итоговую стоимость, календарный план и ответственность за сроки. Никаких скрытых доплат в процессе.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">03</span>
-            <h3>Поэтапная приёмка</h3>
-            <p>Разбиваем ремонт на 4 понятных этапа. Вы принимаете выполненный этап и только потом оплачиваете его по акту.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">04</span>
-            <h3>Сдача и гарантия 3 года</h3>
-            <p>Вывозим мусор, проводим уборку, передаём ключи и исполнительные схемы скрытой электрики и сантехники.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- FAQ -->
-    <section id="faq" class="section">
-      <div class="container faq-layout">
+    <section id="faq" class="section section-alt">
+      <div class="container faq-layout reveal">
         <div>
-          <div class="eyebrow">Частые вопросы</div>
-          <h2>Всё, что важно знать до старта</h2>
-          <p class="faq-lead">Если остался вопрос по вашей планировке или материалам — напишите, инженер ответит в течение 15 минут.</p>
+          <div class="eyebrow">Ответы без воды</div>
+          <h2>Частые вопросы перед стартом</h2>
+          <p class="faq-lead">Работаем по договору с физическими и юридическими лицами, выдаём акты и исполнительные схемы скрытых коммуникаций.</p>
           <button type="button" class="btn btn-dark" data-open-modal="callback">Задать вопрос инженеру</button>
         </div>
         <div class="faq-list">
           <details class="faq-item" name="faq" open>
-            <summary>Может ли вырасти смета во время ремонта?</summary>
-            <p>Нет. Если вы не добавляете новые виды работ сверх согласованного проекта, итоговая сумма в договоре не меняется ни на рубль.</p>
+            <summary>Может ли вырасти смета в процессе ремонта?</summary>
+            <p>Нет. После замера мы составляем ведомость с точным объёмом каждого вида работ и фиксируем итоговую сумму в договоре. Цена меняется только если вы сами решите добавить новые работы.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Берёте ли крупные объекты — дома 200–500 м²?</summary>
+            <p>Да, на объекты свыше 120 м² выделяем отдельную бригаду с прорабом и инженером-комплектатором, составляем календарный график Ганта и еженедельные видеоотчёты.</p>
           </details>
           <details class="faq-item" name="faq">
             <summary>Кто закупает и доставляет черновые материалы?</summary>
-            <p>Можем взять полную комплектацию на себя с отчётностью по чекам и партнёрской скидкой до 12% в Петровиче и Леруа, либо работать с вашими материалами.</p>
+            <p>Берём комплектацию на себя с передачей всех чеков и нашей партнёрской скидкой до 12% у поставщиков, либо работаем с вашими материалами.</p>
           </details>
           <details class="faq-item" name="faq">
-            <summary>Нужен ли готовый дизайн-проект?</summary>
-            <p>Для косметического и капитального ремонта проект не обязателен — инженер сам составит техническую схему розеток, света и сантехники на замере.</p>
-          </details>
-          <details class="faq-item" name="faq">
-            <summary>Как контролировать ход работ, если я в другом городе?</summary>
-            <p>Создаём отдельный чат в Telegram с прорабом: каждые 3 дня выкладываем фото, видео скрытых работ и чеки, приёмку этапов можно провести по видеосвязи.</p>
+            <summary>Как принимать этапы, если я живу в другом городе?</summary>
+            <p>Создаём рабочий чат в Telegram: каждые 3 дня публикуем фото, видео скрытых работ и замеры лазерным уровнем, а приёмку этапов проводим по видеосвязи.</p>
           </details>
         </div>
       </div>
@@ -342,11 +553,11 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <div class="logo footer-logo">
+        <div class="logo">
           <span class="logo-mark" aria-hidden="true"></span>
           <span class="logo-text">МастерДом</span>
         </div>
-        <p class="footer-copy">Демо-проект портфолио · Разработка сайтов под ключ — Михаил Доманин</p>
+        <p class="footer-copy">Интерактивный демо-проект портфолио · Разработка сайтов под ключ — Михаил Доманин</p>
       </div>
       <div class="footer-right">
         <a href="tel:+78125550194">+7 (812) 555-01-94</a>
@@ -355,14 +566,14 @@
     </div>
   </footer>
 
-  <!-- NATIVE DIALOG MODAL -->
+  <!-- CALLBACK DIALOG -->
   <dialog id="callback-dialog" class="modal-dialog" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="modal-title">Вызвать инженера на бесплатный замер</h3>
+        <h3 id="modal-title">Бесплатный выезд инженера-сметчика</h3>
         <button type="button" class="modal-close" data-close-modal aria-label="Закрыть">&times;</button>
       </div>
-      <p class="modal-desc">Оставьте контакт — согласуем удобное время выезда и подготовим детальную смету.</p>
+      <p class="modal-desc">Оставьте контакт — приедем в удобное время с лазерным уровнем и подготовим точную смету за 24 часа.</p>
       <form id="modal-form" class="modal-form" novalidate>
         <label class="field-label" for="modal-name">Ваше имя</label>
         <input type="text" id="modal-name" class="text-input" placeholder="Александр" required>
@@ -371,6 +582,27 @@
         <button type="submit" class="btn btn-accent btn-full">Записаться на замер</button>
         <p class="form-feedback" id="modal-feedback" role="status"></p>
       </form>
+    </div>
+  </dialog>
+
+  <!-- CASE DETAIL DIALOG -->
+  <dialog id="case-dialog" class="modal-dialog modal-dialog-wide" aria-labelledby="case-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="case-modal-meta"></div>
+          <h3 id="case-modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" id="close-case-dialog" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="case-modal-grid">
+        <img id="case-modal-img" class="case-modal-img" src="" alt="">
+        <div>
+          <p class="case-modal-desc" id="case-modal-desc"></p>
+          <div class="case-breakdown" id="case-modal-breakdown"></div>
+          <button type="button" class="btn btn-accent btn-full" id="case-modal-cta">Рассчитать похожий ремонт</button>
+        </div>
+      </div>
     </div>
   </dialog>
 

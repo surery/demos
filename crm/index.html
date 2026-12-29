@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LeadFlow — Мини-CRM и Telegram-бот для заявок</title>
-  <meta name="description" content="Веб-панель управления заявками с канбан-доской, таблицей, аналитикой, экспортом CSV и интеграцией с Telegram-ботом.">
+  <title>LeadFlow — AI CRM, Канбан и интерактивный Telegram-бот</title>
+  <meta name="description" content="Профессиональная мини-CRM с Drag-and-Drop канбаном, живым симулятором Telegram-бота, карточками сделок, SVG-графиками, тёмной темой и экспортом CSV.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,36 +14,41 @@
   <div class="app-layout">
     <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <div>
-          <div class="brand-name">LeadFlow CRM</div>
-          <div class="brand-sub">Web + Telegram Bot</div>
+      <div class="sidebar-head">
+        <div class="sidebar-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <div class="brand-name">LeadFlow CRM</div>
+            <div class="brand-sub">Web + Telegram Bot</div>
+          </div>
         </div>
+        <button type="button" class="theme-btn" id="theme-toggle" title="Переключить тему" aria-label="Переключить светлую или тёмную тему">Тема</button>
       </div>
 
       <nav class="side-nav" aria-label="Разделы CRM">
-        <button type="button" class="nav-btn is-active" data-view="kanban">Канбан-доска</button>
+        <button type="button" class="nav-btn is-active" data-view="kanban">Канбан-доска <span class="nav-badge" id="nav-count">8</span></button>
         <button type="button" class="nav-btn" data-view="table">Таблица заявок</button>
-        <button type="button" class="nav-btn" data-view="analytics">Аналитика</button>
+        <button type="button" class="nav-btn" data-view="analytics">Аналитика и графики</button>
+        <button type="button" class="nav-btn" data-view="bot">Симулятор Telegram-бота</button>
       </nav>
 
+      <!-- Mini Live Bot Widget -->
       <div class="bot-card">
         <div class="bot-status-row">
           <span class="status-led" aria-hidden="true"></span>
-          <span class="bot-status-text">Telegram-бот активен</span>
+          <span class="bot-status-text">Telegram-бот онлайн</span>
         </div>
-        <p class="bot-desc">Новые заявки из бота и форм сайта мгновенно попадают в колонку «Новые» и дублируются менеджеру.</p>
-        <button type="button" class="btn btn-primary btn-full" id="simulate-bot-btn">+ Тест-заявка из Telegram</button>
+        <p class="bot-desc">Нажмите на тест или откройте симулятор чата — заявка сразу прилетит в колонку «Новые» с уведомлением.</p>
+        <button type="button" class="btn btn-primary btn-full" id="simulate-bot-btn">+ Быстрый лид из Telegram</button>
       </div>
 
       <div class="bot-log-wrap">
-        <div class="bot-log-title">Журнал Telegram-бота</div>
+        <div class="bot-log-title">События в реальном времени</div>
         <ul class="bot-log" id="bot-log" aria-live="polite"></ul>
       </div>
 
       <div class="sidebar-foot">
-        Демо-проект портфолио · Михаил Доманин
+        Портфолио · Михаил Доманин
       </div>
     </aside>
 
@@ -52,7 +57,7 @@
       <header class="topbar">
         <div>
           <h1 id="view-title">Воронка заявок</h1>
-          <p class="topbar-sub">Автоматический приём лидов с сайта, Авито, Kwork и Telegram-бота</p>
+          <p class="topbar-sub">Перетаскивайте карточки мышкой между этапами или нажмите на любую сделку для открытия чата и задач</p>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn btn-outline" id="export-csv-btn">Экспорт CSV</button>
@@ -61,16 +66,16 @@
       </header>
 
       <!-- KPI Strip -->
-      <section class="kpi-grid" aria-label="Ключевые метрики">
+      <section class="kpi-grid" aria-label="Ключевые показатели">
         <div class="kpi-card">
           <div class="kpi-label">Всего заявок</div>
           <div class="kpi-value" id="kpi-total">0</div>
-          <div class="kpi-foot" id="kpi-new-count">0 новых сегодня</div>
+          <div class="kpi-foot" id="kpi-new-count">0 новых</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">В работе на сумму</div>
           <div class="kpi-value" id="kpi-pipeline">0 ₽</div>
-          <div class="kpi-foot">Потенциал воронки</div>
+          <div class="kpi-foot">Активная воронка</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Оплачено</div>
@@ -80,16 +85,16 @@
         <div class="kpi-card">
           <div class="kpi-label">Конверсия в оплату</div>
           <div class="kpi-value" id="kpi-conv">0%</div>
-          <div class="kpi-foot">Средний ответ бота: 1,4 сек</div>
+          <div class="kpi-foot">Средний ответ бота: 1,2 сек</div>
         </div>
       </section>
 
-      <!-- Toolbar -->
-      <section class="toolbar" aria-label="Фильтры и поиск">
+      <!-- Toolbar (shown on kanban & table) -->
+      <section class="toolbar" id="main-toolbar" aria-label="Фильтры и поиск">
         <div class="search-wrap">
           <input type="search" id="search-input" class="input" placeholder="Поиск по клиенту, задаче или контакту...">
         </div>
-        <div class="filter-group" role="group" aria-label="Фильтр по источнику">
+        <div class="filter-group" role="group" aria-label="Фильтр по каналу">
           <button type="button" class="chip is-active" data-source="all">Все каналы</button>
           <button type="button" class="chip" data-source="Telegram-бот">Telegram-бот</button>
           <button type="button" class="chip" data-source="Сайт">Сайт</button>
@@ -98,7 +103,7 @@
         </div>
       </section>
 
-      <!-- VIEW 1: KANBAN -->
+      <!-- VIEW 1: DRAG-AND-DROP KANBAN -->
       <section id="view-kanban" class="view-panel">
         <div class="kanban-board" id="kanban-board"></div>
       </section>
@@ -125,11 +130,30 @@
         </div>
       </section>
 
-      <!-- VIEW 3: ANALYTICS -->
+      <!-- VIEW 3: INTERACTIVE ANALYTICS WITH SVG CHARTS -->
       <section id="view-analytics" class="view-panel is-hidden">
+        <div class="analytics-top">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Динамика выручки за 7 дней</h2>
+              <span class="panel-badge" id="chart-week-total">+196 000 ₽</span>
+            </div>
+            <div class="svg-chart-wrap" id="revenue-chart-wrap"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Доля каналов по выручке</h2>
+              <span class="panel-badge">4 источника</span>
+            </div>
+            <div class="donut-layout">
+              <div id="donut-chart-wrap" class="donut-wrap"></div>
+              <div id="donut-legend" class="donut-legend"></div>
+            </div>
+          </div>
+        </div>
         <div class="analytics-grid">
           <div class="panel-card">
-            <h2>Заявки и выручка по каналам</h2>
+            <h2>Заявки и бюджет по каналам</h2>
             <div id="channel-bars" class="bars-list"></div>
           </div>
           <div class="panel-card">
@@ -138,7 +162,85 @@
           </div>
         </div>
       </section>
+
+      <!-- VIEW 4: INTERACTIVE TELEGRAM BOT SIMULATOR -->
+      <section id="view-bot" class="view-panel is-hidden">
+        <div class="bot-sim-grid">
+          <div class="tg-phone">
+            <div class="tg-header">
+              <div class="tg-avatar" aria-hidden="true">LF</div>
+              <div>
+                <div class="tg-name">LeadFlow Assistant Bot</div>
+                <div class="tg-sub">бот · мгновенная квалификация заявок</div>
+              </div>
+            </div>
+            <div class="tg-messages" id="tg-messages" aria-live="polite"></div>
+            <div class="tg-quick-replies">
+              <button type="button" class="tg-quick-btn" data-prompt="Нужен светлый лендинг по ремонту квартир с квизом, бюджет 25000">Лендинг с квизом (25 000 ₽)</button>
+              <button type="button" class="tg-quick-btn" data-prompt="Сделать Telegram-бота для записи клиентов и выгрузки в таблицу, бюджет 15000">Telegram-бот + таблица (15 000 ₽)</button>
+              <button type="button" class="tg-quick-btn" data-prompt="Перенести сайт на Linux VPS и настроить SSL, бюджет 5000">Настройка VPS + SSL (5 000 ₽)</button>
+            </div>
+            <form id="tg-chat-form" class="tg-input-row">
+              <input type="text" id="tg-chat-input" class="input" placeholder="Напишите задачу как клиент (например: Нужен сайт, бюджет 30000)..." autocomplete="off">
+              <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+          </div>
+
+          <div class="panel-card bot-info-card">
+            <h2>Как работает связка Telegram-бот + CRM</h2>
+            <p class="bot-info-lead">Напишите любое сообщение в симулятор слева или нажмите на готовый сценарий — бот распознает задачу, извлечёт бюджет, ответит клиенту и автоматически создаст сделку в вашей CRM.</p>
+            <ol class="bot-flow-list">
+              <li><strong>Приём входящего запроса:</strong> бот принимает текст или ответы из кнопок меню 24/7.</li>
+              <li><strong>Авто-квалификация:</strong> выделяет тип услуги, ориентировочный бюджет и контакт.</li>
+              <li><strong>Вебхук в CRM:</strong> карточка мгновенно появляется в колонке «Новые» с историей чата.</li>
+              <li><strong>Уведомление менеджеру:</strong> в рабочий Telegram приходит карточка с кнопками «Взять в работу» и «Ответить».</li>
+            </ol>
+            <button type="button" class="btn btn-outline" id="jump-to-kanban-btn">Перейти на Канбан и увидеть лиды</button>
+          </div>
+        </div>
+      </section>
     </main>
+  </div>
+
+  <!-- SLIDE-OVER LEAD DETAIL DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div>
+          <span class="source-badge" id="drawer-source"></span>
+          <h2 id="drawer-title"></h2>
+          <div class="drawer-client" id="drawer-client"></div>
+        </div>
+        <button type="button" class="close-btn" id="close-drawer-btn" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-controls">
+          <div>
+            <label class="field-label" for="drawer-stage">Этап воронки</label>
+            <select id="drawer-stage" class="input"></select>
+          </div>
+          <div>
+            <label class="field-label" for="drawer-budget">Бюджет (₽)</label>
+            <input type="number" id="drawer-budget" class="input" min="500" step="500">
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-title">Чек-лист по сделке</div>
+          <div id="drawer-tasks" class="task-list"></div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-title">История сообщений (Telegram / чат)</div>
+          <div id="drawer-chat" class="drawer-chat"></div>
+          <form id="drawer-reply-form" class="drawer-reply-row">
+            <input type="text" id="drawer-reply-input" class="input" placeholder="Написать ответ клиенту..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- NEW LEAD DIALOG -->
@@ -151,13 +253,10 @@
       <form id="new-lead-form" class="modal-form">
         <label class="field-label" for="lead-client">Имя клиента</label>
         <input type="text" id="lead-client" class="input" placeholder="Иван Соколов" required>
-
         <label class="field-label" for="lead-contact">Контакт (Telegram / телефон)</label>
         <input type="text" id="lead-contact" class="input" placeholder="@isokolov" required>
-
         <label class="field-label" for="lead-title">Описание задачи</label>
         <input type="text" id="lead-title" class="input" placeholder="Лендинг + бот для записи клиентов" required>
-
         <div class="form-row-2">
           <div>
             <label class="field-label" for="lead-budget">Бюджет (₽)</label>
@@ -173,11 +272,12 @@
             </select>
           </div>
         </div>
-
         <button type="submit" class="btn btn-primary btn-full">Сохранить в CRM</button>
       </form>
     </div>
   </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script src="app.js" defer></script>
 </body>
