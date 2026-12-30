@@ -1082,3 +1082,18 @@ textarea {
   .lightbox-prev { left: 10px; }
   .lightbox-next { right: 10px; }
 }
+
+#docklands3dStage { overflow: hidden; }
+.tour-mode, .tour-pad:not([hidden]) {
+  position:absolute; display:flex; gap:4px; background:#16171add;
+  border:1px solid #ffffff27; padding:4px; border-radius:24px;
+}
+.tour-mode { top:12px; left:50%; transform:translateX(-50%); white-space:nowrap; z-index:2 }
+.tour-pad:not([hidden]) { display:grid; grid-template-columns:repeat(3,40px); right:12px; bottom:12px; border-radius:19px; touch-action:none }
+.tour-pad .ctrl-btn { padding:0; height:40px; font-size:19px; user-select:none }
+.tour-pad button:first-child { grid-column:2 }
+.tour-pad button:nth-child(2) { grid-column:1 }
+.tour-pad button:active { background:var(--oak); color:#171819 }
+.viewer-stage:has(.tour-pad:not([hidden])) .viewer-hint { right:auto; max-width:calc(100% - 170px); border-radius:14px }
+.viewer-stage canvas:focus { outline:none }
+.viewer-stage .tour-pad:not([hidden]), .viewer-stage .viewer-hint { bottom:calc(12px + var(--tour-inset, 0px)) }
